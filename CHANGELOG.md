@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-28
+
+### Fixed
+
+- The Linux builds with the JIT failed because the JIT 0.3.1 sources lacked `<cstdint>`. The JIT submodule moves to v0.3.2, which also builds the 32-bit AOT target.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-cli/compare/v1.4.0...v1.4.1
+
 ## [1.4.0] - 2026-11-28
 
 ### Added
