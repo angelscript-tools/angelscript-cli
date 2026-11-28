@@ -10,10 +10,10 @@ Ejecuta, comprueba y depura scripts de AngelScript desde la terminal, como ejecu
 
 | Sistema | Comando |
 | --- | --- |
-| Windows | Descarga `angelscript-cli-1.2.0-windows-x64-setup.exe` desde [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) y ejecútalo. |
-| macOS | Descarga `angelscript-cli-1.2.0-macos-arm64.pkg` (Apple silicon) o `-macos-x64.pkg` (Intel) y ábrelo. |
-| Linux | `sudo apt install ./angelscript-cli-1.2.0-linux-x64.deb` |
-| Cualquiera, sin administrador | `irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 \| iex` o `curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh \| sh` |
+| Windows | Descarga `angelscript-cli-<versión>-windows-x64-setup.exe` desde [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) y ejecútalo. |
+| macOS | Descarga `angelscript-cli-<versión>-macos-arm64.pkg` (Apple silicon) o `-macos-x64.pkg` (Intel) desde [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) y ábrelo. |
+| Linux (Debian, Ubuntu) | Descarga `angelscript-cli-<versión>-linux-x64.deb` desde [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) y ejecuta `sudo apt install ./angelscript-cli-<versión>-linux-x64.deb` en esa carpeta. |
+| Cualquiera, sin administrador | PowerShell en Windows: `irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 \| iex`. Shell en Linux y macOS: `curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh \| sh` |
 
 Abre una terminal nueva y ejecuta `asc --version`. Los pasos del instalador, las otras arquitecturas y sus opciones están en [INSTALL.es.md](INSTALL.es.md).
 
@@ -86,10 +86,13 @@ Abre una [incidencia](https://github.com/angelscript-tools/angelscript-cli/issue
 | Proyecto | Uso |
 | --- | --- |
 | [angelscript-lsp](https://github.com/angelscript-tools/angelscript-lsp) | Soporte del editor para VS Code |
+| [angelscript-mcp](https://github.com/angelscript-tools/angelscript-mcp) | Servidor MCP para que los agentes de IA comprueben y naveguen scripts |
+| [angelscript-agent-kit](https://github.com/angelscript-tools/angelscript-agent-kit) | Skill e instalación en un paso para Claude Code, Codex, Gemini CLI y Antigravity |
 | [angelscript-dap](https://github.com/angelscript-tools/angelscript-dap) | El núcleo del depurador detrás de `--dap-port` |
 | [angelscript-debugger-example](https://github.com/angelscript-tools/angelscript-debugger-example) | Una aplicación que muestra cómo usar el depurador |
 | [angelscript-jit](https://github.com/angelscript-tools/angelscript-jit) | Compilador JIT opcional |
 | [angelscript-engine](https://github.com/angelscript-tools/angelscript-engine) | Soporte de versiones antiguas de AngelScript |
+| [tree-sitter-angelscript](https://github.com/angelscript-tools/tree-sitter-angelscript) | Gramática de Tree-sitter que usa el servidor de lenguaje |
 
 ### Proyectos similares
 

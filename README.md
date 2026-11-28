@@ -10,10 +10,10 @@ Run, check and debug standalone AngelScript scripts from the terminal, the way y
 
 | System | Command |
 | --- | --- |
-| Windows | Download `angelscript-cli-1.2.0-windows-x64-setup.exe` from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) and run it. |
-| macOS | Download `angelscript-cli-1.2.0-macos-arm64.pkg` (Apple silicon) or `-macos-x64.pkg` (Intel) and open it. |
-| Linux | `sudo apt install ./angelscript-cli-1.2.0-linux-x64.deb` |
-| Any, no administrator | `irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 \| iex` or `curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh \| sh` |
+| Windows | Download `angelscript-cli-<version>-windows-x64-setup.exe` from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) and run it. |
+| macOS | Download `angelscript-cli-<version>-macos-arm64.pkg` (Apple silicon) or `-macos-x64.pkg` (Intel) from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) and open it. |
+| Linux (Debian, Ubuntu) | Download `angelscript-cli-<version>-linux-x64.deb` from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest), then run `sudo apt install ./angelscript-cli-<version>-linux-x64.deb` in that folder. |
+| Any, no administrator | PowerShell on Windows: `irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 \| iex`. Shell on Linux and macOS: `curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh \| sh` |
 
 Open a new terminal and run `asc --version`. The setup steps, the other architectures and the installer options are in [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -86,10 +86,13 @@ Open an [issue](https://github.com/angelscript-tools/angelscript-cli/issues) for
 | Project | Use |
 | --- | --- |
 | [angelscript-lsp](https://github.com/angelscript-tools/angelscript-lsp) | Editor support for VS Code |
+| [angelscript-mcp](https://github.com/angelscript-tools/angelscript-mcp) | MCP server so AI agents check and navigate scripts |
+| [angelscript-agent-kit](https://github.com/angelscript-tools/angelscript-agent-kit) | Skill and one-step installs for Claude Code, Codex, Gemini CLI and Antigravity |
 | [angelscript-dap](https://github.com/angelscript-tools/angelscript-dap) | The debugger core behind `--dap-port` |
 | [angelscript-debugger-example](https://github.com/angelscript-tools/angelscript-debugger-example) | A host that shows how to use the debugger |
 | [angelscript-jit](https://github.com/angelscript-tools/angelscript-jit) | Optional JIT compiler |
 | [angelscript-engine](https://github.com/angelscript-tools/angelscript-engine) | Support for older AngelScript releases |
+| [tree-sitter-angelscript](https://github.com/angelscript-tools/tree-sitter-angelscript) | Tree-sitter grammar the language server uses |
 
 ### Similar projects
 
