@@ -65,6 +65,7 @@ Preajustes: **windows-x64**, **windows-x86**, **linux-x64**, **linux-x86**, **li
 
 - [Instalación](INSTALL.es.md) — el instalador de Windows paso a paso, paquetes y scripts.
 - [Referencia](REFERENCE.es.md) — comandos, códigos de salida, VS Code, depuración y soporte del editor.
+- [Addons](ADDONS.es.md) — instala bibliotecas nativas con `asc addon install`, cárgalas con `--addon` o `as.json` y escribe las tuyas.
 - [Compilar](BUILDING.es.md) — compilar desde el código, JIT, AOT y otras versiones de AngelScript.
 - [Versiones del motor](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) — qué admite cada versión.
 - [Grabar las capturas](DEMOS.md) (en inglés) — cómo se generan las imágenes.

@@ -121,8 +121,9 @@ if [ -L "$install_dir" ] || { [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; 
     fail "The install path must be a regular directory: $install_dir"
 fi
 if [ -d "$install_dir" ]; then
+    # `addons` is the user's folder of native addons: an upgrade keeps it.
     unexpected=$(find "$install_dir/." -name . -o -prune \
-        ! \( -type f \( -name angelscript -o -name angelscript-cli -o -name LICENSE -o -name THIRD_PARTY_NOTICES.md -o -name README.md \) \) -print)
+        ! \( \( -type f \( -name angelscript -o -name angelscript-cli -o -name LICENSE -o -name THIRD_PARTY_NOTICES.md -o -name README.md \) \) -o \( -type d -name addons \) \) -print)
     [ -z "$unexpected" ] || fail "The install directory contains files owned by something else: $install_dir"
 fi
 
@@ -271,6 +272,7 @@ case $version_output in
     *) fail 'The executable did not report a valid angelscript version.' ;;
 esac
 
+if [ -d "$install_dir/addons" ]; then cp -R "$install_dir/addons" "$stage/addons"; fi
 if [ -d "$install_dir" ]; then
     restore=yes
     mv "$install_dir" "$backup"

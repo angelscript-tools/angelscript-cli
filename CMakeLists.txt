@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(angelscript-cli VERSION 1.3.0 LANGUAGES CXX)
+project(angelscript-cli VERSION 1.4.0 LANGUAGES CXX)
 
 option(ANGELSCRIPT_CLI_BUILD_TESTS "Build and register the CLI tests" ON)
 
@@ -134,6 +134,14 @@ add_executable(angelscript-cli
     src/main.cpp
     src/cli/CommandLine.cpp
     src/cli/Commands.cpp
+    src/cli/AddonCommand.cpp
+    src/runtime/AddonInstall.cpp
+    src/runtime/AddonLoader.cpp
+    src/runtime/AddonRegistry.cpp
+    src/runtime/MiniJson.cpp
+    src/runtime/Process.cpp
+    src/runtime/Project.cpp
+    src/runtime/Sha256.cpp
     src/runtime/Engine.cpp
     src/runtime/Stdlib.cpp
     src/runtime/Net.cpp
@@ -150,7 +158,8 @@ angelscript_engine_force_legacy_std(angelscript-cli)
 set_target_properties(angelscript-cli PROPERTIES OUTPUT_NAME angelscript RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
 target_compile_definitions(angelscript-cli PRIVATE ANGELSCRIPT_CLI_VERSION="${PROJECT_VERSION}")
 target_include_directories(angelscript-cli SYSTEM PRIVATE "${ANGELSCRIPT_SDK}/angelscript/include")
-target_link_libraries(angelscript-cli PRIVATE as_addons)
+target_include_directories(angelscript-cli PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(angelscript-cli PRIVATE as_addons ${CMAKE_DL_LIBS})
 if(ANGELSCRIPT_CLI_HAS_DAP)
     target_include_directories(angelscript-cli SYSTEM PRIVATE "${ASDEBUGGER_DIR}/src")
     target_link_libraries(angelscript-cli PRIVATE asdebugger_core)

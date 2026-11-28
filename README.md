@@ -65,6 +65,7 @@ Presets: **windows-x64**, **windows-x86**, **linux-x64**, **linux-x86**, **linux
 
 - [Install](docs/INSTALL.md) — the Windows setup step by step, packages and scripts.
 - [Reference](docs/REFERENCE.md) — commands, exit codes, VS Code, debugging and editor support.
+- [Addons](docs/ADDONS.md) — install native libraries with `asc addon install`, load them with `--addon` or `as.json`, and write your own.
 - [Building](docs/BUILDING.md) — build from source, JIT, AOT and other AngelScript releases.
 - [Engine versions](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) — what each release supports.
 - [Recording the captures](docs/DEMOS.md) — how the images are made.

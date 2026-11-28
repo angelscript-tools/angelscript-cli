@@ -62,6 +62,14 @@ try {
         Assert-Path "$original;$install"
     }
 
+    # The user's addons survive an upgrade.
+    $keptFile = Join-Path $install 'addons\sample\addon.json'
+    [void][IO.Directory]::CreateDirectory((Split-Path $keptFile))
+    Set-Content -LiteralPath $keptFile -Value 'keep'
+    & $installer -Archive $archiveFile -Checksums $checksumFile -InstallDir $install
+    if (-not (Test-Path -LiteralPath $keptFile)) { throw 'An upgrade removed the addons folder.' }
+    Assert-Version
+
     $badChecksums = Join-Path $root 'bad-checksums'
     Set-Content -LiteralPath $badChecksums -Encoding Ascii -Value (('0' * 64) + "  $assetName")
     $rejected = $false

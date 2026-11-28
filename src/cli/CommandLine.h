@@ -4,6 +4,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace cli
 {
@@ -18,6 +19,9 @@ struct ScriptOptions
     bool noJit = false;
     std::string_view aotExport;
     std::string_view aotLoad;
+    std::vector<std::string_view> addons;
+    bool noProject = false;
+    bool onlyAddons = false;
 };
 
 /** @brief Maps a subcommand name to its handler and script requirement. */

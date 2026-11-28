@@ -9,6 +9,9 @@
 | `asc script.as [args]` | Ejecuta `main()`. Los argumentos llegan al script con `getArgs()` |
 | `asc --check script.as` | Solo compila |
 | `asc --dap-port 9002 script.as` | Espera un depurador en el puerto 9002 y luego ejecuta |
+| `asc --addon raylib script.as` | Carga un [addon](ADDONS.es.md) nativo (repetible) antes de compilar |
+| `asc addon show \| install \| remove` | Ver, instalar (un release, una carpeta, un archivo o `--build`) y quitar [addons](ADDONS.es.md); `plugin` es un sinónimo |
+| `asc --dump-predefined [--addon nombre] [--only-addons]` | Imprime la API que ven los scripts, addons incluidos (o solo los suyos), como stub `.as.predefined` |
 | `asc --version`, `asc --help` | Muestra la versión o el uso |
 
 Códigos de salida: **0** éxito o `void main()`, **1** error de compilación o de ejecución, **2** línea de comandos inválida. Un script con `int main()` aporta su propio código.

@@ -121,7 +121,8 @@ public static extern System.IntPtr SendMessageTimeout(
         }
         $contents = @(Get-ChildItem -LiteralPath $InstallDir -Force)
         $unknown = @($contents | Where-Object {
-            $_.PSIsContainer -or ($_.Name -cnotin $packageFiles -and $_.Name -cnotin $aliasFiles) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+            # `addons` is the user's folder of native addons: it is not ours to refuse, and an upgrade keeps it.
+            ($_.PSIsContainer -and $_.Name -cne 'addons') -or (-not $_.PSIsContainer -and $_.Name -cnotin $packageFiles -and $_.Name -cnotin $aliasFiles) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
         })
         if ($unknown.Count) { throw "The install directory contains files owned by something else: $InstallDir" }
     }
@@ -216,6 +217,10 @@ public static extern System.IntPtr SendMessageTimeout(
         [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $stage)
         $null = Get-InstalledVersion $stage
 
+        $keptAddons = Join-Path $InstallDir 'addons'
+        if ($existing -and (Test-Path -LiteralPath $keptAddons -PathType Container)) {
+            Copy-Item -LiteralPath $keptAddons -Destination (Join-Path $stage 'addons') -Recurse
+        }
         if ($existing) { [IO.Directory]::Move($InstallDir, $backup) }
         try {
             [IO.Directory]::Move($stage, $InstallDir)

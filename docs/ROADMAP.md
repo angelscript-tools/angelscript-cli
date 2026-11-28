@@ -14,6 +14,8 @@ Extend the existing command registry. [Commands.cpp](../src/cli/Commands.cpp)
 - **install** restores the dependency tree from the manifest and lockfile. With a `user/repo@tag` argument it adds the dependency and updates the lock.
 - **run** continues to run explicit scripts and uses the project-aware include resolver when the script belongs to a project.
 
+Native addons ([ADDONS.md](ADDONS.md)) already have their own `angelscript addon install user/repo@tag`, which downloads the release archive of an addon for the host platform and unpacks it under `~/.angelscript/addons/<name>/`. The package manager would fold that into `install`, with `as.json` listing both script packages and addons, and would pin the addon's checksum in `as.lock`.
+
 The installer runs no package scripts. Pin hashes in the lockfile, validate package paths before extraction and reject entries that can escape the destination.
 
 ### Open questions

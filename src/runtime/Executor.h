@@ -17,6 +17,8 @@ struct ExecutionRequest
     bool noJit;
     std::string_view aotExport;
     std::string_view aotLoad;
+    std::span<const std::string_view> addons;
+    bool noProject = false; // Do not read the addons of the nearest as.json.
 };
 
 /** @brief Compiles the script and returns its process exit code. */

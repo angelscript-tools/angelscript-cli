@@ -2,13 +2,19 @@
 #ifndef ANGELSCRIPT_CLI_NO_DAP
 #include "debug/DapSession.h"
 #endif
+#include "runtime/AddonLoader.h"
+#include "runtime/AddonRegistry.h"
 #include "runtime/Engine.h"
 #include "runtime/Jit.h"
+#include "runtime/Project.h"
 #include "runtime/ScriptLoader.h"
 #include "runtime/Stdlib.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
+#include <string>
+#include <vector>
 
 namespace runtime
 {
@@ -79,7 +85,12 @@ static int RunEntryPoint(asIScriptContext& context, asIScriptFunction& entry)
 int Execute(const ExecutionRequest& request)
 {
     auto args = request.scriptArgs;
+    const auto addonSpecs = CollectAddonSpecs(FromUtf8(request.scriptPath), request.noProject, request.addons);
+    if (!addonSpecs)
+        return 2;
+    const std::vector<std::string_view> addonViews(addonSpecs->begin(), addonSpecs->end());
     const auto provider = CreateJitProvider();
+    AddonSet addons; // Declared before the engine: addon libraries must outlive it.
     auto engine = CreateEngine();
     if (!engine)
         return 1;
@@ -95,6 +106,8 @@ int Execute(const ExecutionRequest& request)
         std::cerr << "Could not register the standard library\n";
         return 1;
     }
+    if (!addons.LoadAll(*engine, addonViews))
+        return 2;
 
     RelativeIncludeResolver resolver;
     const auto script = LoadScript(*engine, request.scriptPath, resolver);

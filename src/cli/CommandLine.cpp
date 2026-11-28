@@ -39,14 +39,20 @@ CommandLine ParseCommandLine(std::span<const std::string_view> args,
         }
         if (arg == "--dump-predefined")
         {
+            // Keep reading so that `--addon` can follow it; anything that is not an option ends the dump request.
             result.action = Action::DumpPredefined;
-            return result;
+            continue;
         }
         if (arg == "--check")
             result.options.checkOnly = true;
         else if (arg == "--no-jit")
             result.options.noJit = true;
-        else if (arg == "--dap-port" || arg == "--dap-host" || arg == "--aot" || arg == "--aot-export")
+        else if (arg == "--no-project")
+            result.options.noProject = true;
+        else if (arg == "--only-addons")
+            result.options.onlyAddons = true;
+        else if (arg == "--dap-port" || arg == "--dap-host" || arg == "--aot" || arg == "--aot-export" ||
+                 arg == "--addon")
         {
             if (args.empty() || args.front().empty() || args.front().starts_with("--"))
                 return UsageError(std::string(arg) + " requires a value");
@@ -63,11 +69,15 @@ CommandLine ParseCommandLine(std::span<const std::string_view> args,
                 result.options.dapHost = value;
             else if (arg == "--aot")
                 result.options.aotLoad = value;
+            else if (arg == "--addon")
+                result.options.addons.push_back(value);
             else
                 result.options.aotExport = value;
         }
         else if (arg.starts_with('-'))
             return UsageError("Unknown option " + std::string(arg));
+        else if (result.action == Action::DumpPredefined)
+            return result;
         else
         {
             if (!result.command)
@@ -90,6 +100,8 @@ CommandLine ParseCommandLine(std::span<const std::string_view> args,
             return result;
         }
     }
+    if (result.action == Action::DumpPredefined)
+        return result;
     return UsageError("Expected a script path");
 }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "@sample_addon@",
+  "version": "0.1.0",
+  "description": "A tiny addon for the test suite.",
+  "abi": @sample_abi@,
+  "angelscript": "@ANGELSCRIPT_ENGINE_VERSION@"
+}

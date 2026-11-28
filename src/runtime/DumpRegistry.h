@@ -21,6 +21,30 @@
 // declarations. Emitting the engine's actual configuration guarantees that the resulting stub matches
 // ground truth without human intervention.
 
+/** @brief How many entries of each kind were registered at some moment; DumpRegistry can skip that many. */
+struct RegistryBaseline
+{
+    asUINT enums = 0;
+    asUINT typedefs = 0;
+    asUINT funcdefs = 0;
+    asUINT objectTypes = 0;
+    asUINT globalProperties = 0;
+    asUINT globalFunctions = 0;
+};
+
+/** @brief Records the registry counts now, to dump only what is registered after this point. */
+inline RegistryBaseline CaptureRegistryBaseline(asIScriptEngine *engine)
+{
+    RegistryBaseline baseline;
+    baseline.enums = engine->GetEnumCount();
+    baseline.typedefs = engine->GetTypedefCount();
+    baseline.funcdefs = engine->GetFuncdefCount();
+    baseline.objectTypes = engine->GetObjectTypeCount();
+    baseline.globalProperties = engine->GetGlobalPropertyCount();
+    baseline.globalFunctions = engine->GetGlobalFunctionCount();
+    return baseline;
+}
+
 /**
  * @brief Walks everything the AngelScript engine has registered and writes an AngelScript stub.
  *
@@ -32,8 +56,9 @@
  *
  * @param engine The initialized AngelScript engine whose registration table should be dumped.
  * @param out The output stream where the predefined AngelScript stub declarations will be written.
+ * @param baseline Entries of each kind below these counts are skipped, so only what came after is dumped.
  */
-inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
+inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const RegistryBaseline &baseline = {})
 {
     if (engine == nullptr || out == nullptr)
     {
@@ -97,7 +122,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // Each enum reports its name and namespace through asITypeInfo, and its values through
     // GetEnumValueByIndex. Values are emitted in numeric assignment form.
     const asUINT enumCount = engine->GetEnumCount();
-    for (asUINT i = 0; i < enumCount; ++i)
+    for (asUINT i = baseline.enums; i < enumCount; ++i)
     {
         asITypeInfo *t = engine->GetEnumByIndex(i);
         if (t == nullptr)
@@ -134,7 +159,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // Typedefs report their underlying type ID through GetTypedefTypeId, which we convert back to
     // a type declaration string via the engine.
     const asUINT typedefCount = engine->GetTypedefCount();
-    for (asUINT i = 0; i < typedefCount; ++i)
+    for (asUINT i = baseline.typedefs; i < typedefCount; ++i)
     {
         asITypeInfo *t = engine->GetTypedefByIndex(i);
         if (t == nullptr)
@@ -168,7 +193,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // funcdef belongs to a namespace, any namespace qualification on the funcdef name itself is
     // stripped so the declaration remains valid inside the enclosing namespace block.
     const asUINT funcdefCount = engine->GetFuncdefCount();
-    for (asUINT i = 0; i < funcdefCount; ++i)
+    for (asUINT i = baseline.funcdefs; i < funcdefCount; ++i)
     {
         asITypeInfo *t = engine->GetFuncdefByIndex(i);
         if (t == nullptr)
@@ -254,7 +279,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // recognizes them as templates. Base classes and implemented interfaces are appended as a
     // comma-separated inheritance list.
     const asUINT objCount = engine->GetObjectTypeCount();
-    for (asUINT i = 0; i < objCount; ++i)
+    for (asUINT i = baseline.objectTypes; i < objCount; ++i)
     {
         asITypeInfo *t = engine->GetObjectTypeByIndex(i);
         if (t == nullptr)
@@ -422,7 +447,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // Global properties represent variables bound at script scope. We retrieve the type declaration
     // with namespaces included and prefix "const " when the property was registered as constant.
     const asUINT globalPropCount = engine->GetGlobalPropertyCount();
-    for (asUINT i = 0; i < globalPropCount; ++i)
+    for (asUINT i = baseline.globalProperties; i < globalPropCount; ++i)
     {
         const char *propName = nullptr;
         const char *propNs = nullptr;
@@ -453,7 +478,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out)
     // which we extract to determine the enclosing namespace and strip from the declaration so the
     // resulting stub syntax remains valid within its namespace block.
     const asUINT globalFuncCount = engine->GetGlobalFunctionCount();
-    for (asUINT i = 0; i < globalFuncCount; ++i)
+    for (asUINT i = baseline.globalFunctions; i < globalFuncCount; ++i)
     {
         asIScriptFunction *func = engine->GetGlobalFunctionByIndex(i);
         if (func == nullptr)

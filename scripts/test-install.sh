@@ -80,6 +80,12 @@ for _ in 1 2; do
         [ "$(grep -c '# angelscript-cli$' "$profile")" = 1 ] || fail "Expected one PATH entry in $profile."
     done
 done
+# The user's addons survive an upgrade.
+mkdir -p "$install_dir/addons/sample"
+printf '%s\n' keep > "$install_dir/addons/sample/addon.json"
+"$test_shell" "$installer" --archive "$archive" --checksums "$checksums" --prefix "$prefix"
+[ "$(cat "$install_dir/addons/sample/addon.json")" = keep ] || fail 'An upgrade removed the addons folder.'
+assert_version
 sh -c '
     . "$HOME/.profile"
     . "$3"

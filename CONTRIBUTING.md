@@ -30,6 +30,10 @@ ctest --preset windows-x64
 
 The SDK fixes, the SHA-256 pins and the engine matrix live in [angelscript-engine](https://github.com/angelscript-tools/angelscript-engine), checked out as `external/angelscript-engine`. To check another AngelScript release, run `python scripts/build-engine.py X.Y.Z`; if the release is new, pin it there first with `python external/angelscript-engine/scripts/prepare-sdk.py X.Y.Z --out build/sdk --pin`. The bundled release (`external/angelscript`, the current one) builds as it is and does not need that repository. The JIT is [angelscript-jit](https://github.com/angelscript-tools/angelscript-jit), checked out as `external/angelscript-jit`; `python scripts/build-engine.py X.Y.Z --jit` builds a release with it, and `scripts/plan-engine-builds.py` lists the releases and targets that the engine workflow builds.
 
+Every submodule is pinned to the commit of a stable release tag, never to a development branch. `python scripts/check-submodule-pins.py --report` checks it (CI runs it) and lists newer releases. To update one, check out the new tag inside the submodule and commit the new pin; never run `git submodule update --remote`.
+
+To write a native addon, read [docs/ADDONS.md](docs/ADDONS.md); [`tests/addons/sample`](tests/addons/sample) is the smallest working one.
+
 ## Style
 
 C++20 with RAII and smart pointers. Follow `.editorconfig` (4 spaces, LF). Format Python with `ruff format`.
