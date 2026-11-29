@@ -23,7 +23,7 @@ git -C external/angelscript-jit submodule update --init vendor/mir vendor/fmt
 cmake --preset windows-x64 -DANGELSCRIPT_CLI_JIT=angelsea
 ```
 
-`angelscript --version` then ends with `jit: angelsea`. `--no-jit` and debugger sessions (`--dap-port`) keep using the interpreter. The JIT is alpha software; [the roadmap](ROADMAP.md) compares it with the other AngelScript JITs.
+`angelscript --version` then contains `jit: angelsea`. `--no-jit` and debugger sessions (`--dap-port`) keep using the interpreter. The JIT is alpha software; [the roadmap](ROADMAP.md) compares it with the other AngelScript JITs.
 
 ## Ahead of time
 
@@ -46,4 +46,21 @@ python scripts/build-engine.py 2.36.1
 python scripts/build-engine.py 2.39.0 --jit
 ```
 
-Every release also publishes a build for each supported AngelScript release (and a JIT build from 2.33), and the Windows setup offers them. [ENGINE_VERSIONS.md](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) lists what each one supports.
+Every release also publishes a build for each supported AngelScript release (and a JIT build from 2.33), and the Windows setup offers them. [ENGINE_VERSIONS.md](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) lists what each one supports. The release workflow publishes with the repository token, and a release created that way does not start another workflow, so these builds start only through a manual run: Actions > Engine builds > Run workflow, with the release tag.
+
+## Pinned dependencies
+
+Every submodule in `external/` is pinned to the commit of a stable release tag, never a development branch. The gitlink is the pin, `tag =` in [`.gitmodules`](../.gitmodules) names it, and CI checks that they match (`scripts/check-submodule-pins.py`). Exceptions live in [`scripts/submodule-pins.json`](../scripts/submodule-pins.json) with a reason. Never run `git submodule update --remote`. Stage the moved submodule and `.gitmodules` (`git add`) before running the gate: it compares the tag with the recorded gitlink and fails when the checkout differs.
+
+To bump a submodule to a new stable tag:
+
+```sh
+git -C external/<name> fetch --tags
+git -C external/<name> checkout <tag>
+```
+
+Update `tag = <tag>` for that submodule in [`.gitmodules`](../.gitmodules), then run the gate:
+
+```sh
+python scripts/check-submodule-pins.py --report
+```

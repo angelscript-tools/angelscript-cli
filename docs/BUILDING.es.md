@@ -23,7 +23,7 @@ git -C external/angelscript-jit submodule update --init vendor/mir vendor/fmt
 cmake --preset windows-x64 -DANGELSCRIPT_CLI_JIT=angelsea
 ```
 
-`angelscript --version` termina entonces con `jit: angelsea`. `--no-jit` y las sesiones del depurador (`--dap-port`) siguen usando el intérprete. El JIT es software alfa; [la hoja de ruta](ROADMAP.md) (en inglés) lo compara con los otros JIT de AngelScript.
+`angelscript --version` contiene entonces `jit: angelsea`. `--no-jit` y las sesiones del depurador (`--dap-port`) siguen usando el intérprete. El JIT es software alfa; [la hoja de ruta](ROADMAP.md) (en inglés) lo compara con los otros JIT de AngelScript.
 
 ## Por adelantado (AOT)
 
@@ -46,4 +46,21 @@ python scripts/build-engine.py 2.36.1
 python scripts/build-engine.py 2.39.0 --jit
 ```
 
-Cada release publica además una compilación por cada versión de AngelScript compatible (y una con JIT desde la 2.33), y el instalador de Windows las ofrece. [ENGINE_VERSIONS.md](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) indica qué admite cada una.
+Cada release publica además una compilación por cada versión de AngelScript compatible (y una con JIT desde la 2.33), y el instalador de Windows las ofrece. [ENGINE_VERSIONS.md](https://github.com/angelscript-tools/angelscript-engine/blob/main/docs/ENGINE_VERSIONS.md) indica qué admite cada una. El workflow de release publica con el token del repositorio, y un release creado así no inicia otro workflow, por lo que estas compilaciones se lanzan a mano: Actions > Engine builds > Run workflow, con la etiqueta del release.
+
+## Dependencias fijadas
+
+Cada submódulo en `external/` está fijado al commit de una etiqueta de versión estable, nunca a una rama de desarrollo. El gitlink es el pin, `tag =` en [`.gitmodules`](../.gitmodules) lo nombra y CI comprueba que coincidan (`scripts/check-submodule-pins.py`). Las excepciones van en [`scripts/submodule-pins.json`](../scripts/submodule-pins.json) con un motivo. Nunca ejecutes `git submodule update --remote`. Añade al índice el submódulo movido y `.gitmodules` (`git add`) antes de ejecutar la comprobación: compara la etiqueta con el gitlink registrado y falla si la copia de trabajo es distinta.
+
+Para actualizar un submódulo a una nueva etiqueta estable:
+
+```sh
+git -C external/<nombre> fetch --tags
+git -C external/<nombre> checkout <etiqueta>
+```
+
+Actualiza `tag = <etiqueta>` para ese submódulo en [`.gitmodules`](../.gitmodules) y luego ejecuta la verificación:
+
+```sh
+python scripts/check-submodule-pins.py --report
+```
