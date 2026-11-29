@@ -1,4 +1,5 @@
 #include "runtime/Stdlib.h"
+
 #include "runtime/Net.h"
 
 #ifdef ANGELSCRIPT_CLI_HAS_DATETIME
@@ -10,11 +11,10 @@
 #ifdef ANGELSCRIPT_CLI_HAS_FILESYSTEM
 #include <scriptfilesystem.h>
 #endif
+#include <iostream>
 #include <scripthelper.h>
 #include <scriptmath.h>
 #include <scriptstdstring.h>
-
-#include <iostream>
 #include <string>
 
 namespace runtime
@@ -31,7 +31,8 @@ static void PrintLine(asIScriptGeneric* call)
     std::cout << text << std::endl;
 }
 
-/** @brief Script arguments of the process. One engine runs per process, and older engines cannot attach data to a function. */
+/** @brief Script arguments of the process. One engine runs per process, and older engines cannot attach data to a
+ * function. */
 static const ScriptArguments* g_arguments = nullptr;
 
 static void GetArgs(asIScriptGeneric* call)
@@ -81,7 +82,8 @@ bool RegisterStdlib(asIScriptEngine& engine, ScriptArguments& args)
     g_arguments = &args;
     return RegisterNet(engine) &&
            engine.RegisterGlobalFunction("void print(const string &in)", asFUNCTION(Print), asCALL_GENERIC) >= 0 &&
-           engine.RegisterGlobalFunction("void println(const string &in)", asFUNCTION(PrintLine), asCALL_GENERIC) >= 0 &&
+           engine.RegisterGlobalFunction("void println(const string &in)", asFUNCTION(PrintLine), asCALL_GENERIC) >=
+               0 &&
            engine.RegisterGlobalFunction("array<string>@ getArgs()", asFUNCTION(GetArgs), asCALL_GENERIC) >= 0;
 }
-}
+} // namespace runtime

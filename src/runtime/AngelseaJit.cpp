@@ -18,8 +18,10 @@ AngelseaJit::~AngelseaJit() = default;
 
 bool AngelseaJit::Attach(asIScriptEngine& engine)
 {
-    // The JIT only sees functions compiled with its helper instructions, and from 2.37 the engine must speak interface 2.
-    if (engine.SetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS, 1) < 0 || engine.SetEngineProperty(asEP_BUILD_WITHOUT_LINE_CUES, 1) < 0)
+    // The JIT only sees functions compiled with its helper instructions, and from 2.37 the engine must speak
+    // interface 2.
+    if (engine.SetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS, 1) < 0 ||
+        engine.SetEngineProperty(asEP_BUILD_WITHOUT_LINE_CUES, 1) < 0)
         return false;
 #if ANGELSCRIPT_VERSION >= 23700
     // Releases before 2.37 only have the version 1 interface, which is the default there.
@@ -55,4 +57,4 @@ std::size_t AngelseaJit::LoadAot(asIScriptModule& module, std::string_view base)
     const std::string manifest = std::string(base) + ".externs";
     return jit_->LoadAot(module, library.c_str(), manifest.c_str());
 }
-}
+} // namespace runtime

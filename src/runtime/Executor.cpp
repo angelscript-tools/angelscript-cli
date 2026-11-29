@@ -177,4 +177,4 @@ int Execute(const ExecutionRequest& request)
 #endif
     return RunEntryPoint(*context, *entry);
 }
-}
+} // namespace runtime

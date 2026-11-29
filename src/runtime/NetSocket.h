@@ -10,7 +10,7 @@ namespace runtime
 /** @brief Owns a native blocking IPv4 TCP socket. Operations can throw on socket errors. */
 class NetSocket
 {
-public:
+  public:
     /** @brief Resolves a host and connects to its TCP port. */
     static NetSocket Connect(std::string_view host, std::uint16_t port);
 
@@ -41,12 +41,12 @@ public:
     /** @brief Reports whether this object owns an open socket. */
     bool IsOpen() const noexcept;
 
-private:
+  private:
 #ifdef _WIN32
     /** @brief Keeps Winsock initialized while any native socket owner is active. */
     class Winsock
     {
-    public:
+      public:
         /** @brief Acquires a reference to Winsock. */
         Winsock();
         /** @brief Transfers an existing Winsock reference. */
@@ -54,7 +54,7 @@ private:
         /** @brief Releases the Winsock reference, cleaning up after the last owner. */
         ~Winsock();
 
-    private:
+      private:
         bool active_ = true;
     };
 
@@ -71,4 +71,4 @@ private:
 
     Handle handle_ = Invalid;
 };
-}
+} // namespace runtime

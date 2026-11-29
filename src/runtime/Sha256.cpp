@@ -27,7 +27,7 @@ constexpr std::uint32_t RotateRight(std::uint32_t value, int bits)
 /** Incremental SHA-256: feed blocks with Update, then Finish. */
 class Hasher
 {
-public:
+  public:
     void Update(const unsigned char* data, std::size_t size)
     {
         total += size;
@@ -67,7 +67,7 @@ public:
         return hex;
     }
 
-private:
+  private:
     void Compress()
     {
         std::array<std::uint32_t, 64> w{};
@@ -83,11 +83,14 @@ private:
         auto working = state;
         for (std::size_t i = 0; i < 64; ++i)
         {
-            const std::uint32_t s1 = RotateRight(working[4], 6) ^ RotateRight(working[4], 11) ^ RotateRight(working[4], 25);
+            const std::uint32_t s1 =
+                RotateRight(working[4], 6) ^ RotateRight(working[4], 11) ^ RotateRight(working[4], 25);
             const std::uint32_t choice = (working[4] & working[5]) ^ (~working[4] & working[6]);
             const std::uint32_t t1 = working[7] + s1 + choice + RoundConstants[i] + w[i];
-            const std::uint32_t s0 = RotateRight(working[0], 2) ^ RotateRight(working[0], 13) ^ RotateRight(working[0], 22);
-            const std::uint32_t majority = (working[0] & working[1]) ^ (working[0] & working[2]) ^ (working[1] & working[2]);
+            const std::uint32_t s0 =
+                RotateRight(working[0], 2) ^ RotateRight(working[0], 13) ^ RotateRight(working[0], 22);
+            const std::uint32_t majority =
+                (working[0] & working[1]) ^ (working[0] & working[2]) ^ (working[1] & working[2]);
             const std::uint32_t t2 = s0 + majority;
             working[7] = working[6];
             working[6] = working[5];
@@ -108,7 +111,7 @@ private:
     std::size_t filled = 0;
     std::uint64_t total = 0;
 };
-}
+} // namespace
 
 std::string Sha256Hex(std::span<const std::byte> data)
 {
@@ -130,4 +133,4 @@ std::optional<std::string> Sha256File(const std::filesystem::path& path)
         return std::nullopt;
     return hasher.Finish();
 }
-}
+} // namespace runtime

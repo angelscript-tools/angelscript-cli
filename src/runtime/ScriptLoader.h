@@ -9,7 +9,7 @@ namespace runtime
 /** @brief Maps an include directive and its containing file to an on-disk script. */
 class IncludeResolver
 {
-public:
+  public:
     /** @brief Destroys the include resolver. */
     virtual ~IncludeResolver() = default;
 
@@ -20,7 +20,7 @@ public:
 /** @brief Resolves relative includes from the directory of the file that contains them. */
 class RelativeIncludeResolver final : public IncludeResolver
 {
-public:
+  public:
     /** @brief Resolves the path without opening the include file. */
     bool Resolve(std::string_view include, std::string_view from, std::string& outPath) override;
 };
@@ -34,4 +34,4 @@ struct LoadedScript
 
 /** @brief Builds the script and its includes, returning a null module if compilation fails. */
 LoadedScript LoadScript(asIScriptEngine& engine, std::string_view path, IncludeResolver& resolver);
-}
+} // namespace runtime

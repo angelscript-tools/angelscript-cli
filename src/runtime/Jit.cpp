@@ -59,4 +59,4 @@ std::unique_ptr<JitProvider> CreateJitProvider()
     return std::make_unique<NullJit>();
 #endif
 }
-}
+} // namespace runtime

@@ -17,14 +17,14 @@
 #include <string>
 #include <string_view>
 
-#define CHECK(expr)                                                                  \
-    do                                                                               \
-    {                                                                                \
-        if (!(expr))                                                                 \
-        {                                                                            \
-            std::cerr << __FILE__ << ':' << __LINE__ << ": CHECK(" #expr ") failed\n"; \
-            std::exit(EXIT_FAILURE);                                                \
-        }                                                                            \
+#define CHECK(expr)                                                                                                    \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if (!(expr))                                                                                                   \
+        {                                                                                                              \
+            std::cerr << __FILE__ << ':' << __LINE__ << ": CHECK(" #expr ") failed\n";                                 \
+            std::exit(EXIT_FAILURE);                                                                                   \
+        }                                                                                                              \
     } while (false)
 
 static int StubCommand(const cli::ScriptOptions&)
@@ -66,7 +66,8 @@ static void TestScriptArguments()
 
 static void TestOptions()
 {
-    const auto dap = Parse(std::to_array<std::string_view>({"--dap-port", "9002", "--dap-host", "localhost", "debug.as"}));
+    const auto dap =
+        Parse(std::to_array<std::string_view>({"--dap-port", "9002", "--dap-host", "localhost", "debug.as"}));
     CHECK(dap.action == cli::Action::Command);
     CHECK(dap.options.dapPort == 9002);
     CHECK(dap.options.dapHost == "localhost");
@@ -81,11 +82,13 @@ static void TestOptions()
     CHECK(aot.action == cli::Action::Command);
     CHECK(aot.options.aotLoad == "libs/game");
     CHECK(aot.options.path == "game.as");
-    CHECK(Parse(std::to_array<std::string_view>({"--aot-export", "out/game", "game.as"})).options.aotExport == "out/game");
+    CHECK(Parse(std::to_array<std::string_view>({"--aot-export", "out/game", "game.as"})).options.aotExport ==
+          "out/game");
     CHECK(Parse(std::to_array<std::string_view>({"--aot"})).action == cli::Action::Error);
     CHECK(Parse(std::to_array<std::string_view>({"--aot-export", "--check", "game.as"})).action == cli::Action::Error);
 
-    const auto addons = Parse(std::to_array<std::string_view>({"--addon", "raylib", "--addon", "libs/x", "game.as", "--addon"}));
+    const auto addons =
+        Parse(std::to_array<std::string_view>({"--addon", "raylib", "--addon", "libs/x", "game.as", "--addon"}));
     CHECK(addons.action == cli::Action::Command);
     CHECK(addons.options.addons.size() == 2);
     CHECK(addons.options.addons[0] == "raylib");
@@ -98,7 +101,8 @@ static void TestOptions()
     const auto dump = Parse(std::to_array<std::string_view>({"--dump-predefined", "--addon", "raylib"}));
     CHECK(dump.action == cli::Action::DumpPredefined);
     CHECK(dump.options.addons.size() == 1);
-    CHECK(Parse(std::to_array<std::string_view>({"--addon", "raylib", "--dump-predefined"})).options.addons.size() == 1);
+    CHECK(Parse(std::to_array<std::string_view>({"--addon", "raylib", "--dump-predefined"})).options.addons.size() ==
+          1);
     CHECK(Parse(std::to_array<std::string_view>({"--dump-predefined"})).action == cli::Action::DumpPredefined);
     CHECK(Parse(std::to_array<std::string_view>({"--dump-predefined", "--help"})).action == cli::Action::Help);
 
@@ -205,8 +209,8 @@ static void TestJson()
     CHECK(text && text->string == Text("a\"b\\c/d\n\xC3\xA9\xF0\x9F\x98\x80"));
     CHECK(runtime::json::Parse("\xEF\xBB\xBF{}", error));
 
-    for (const char* bad : {"", "{", "[1,]", "{\"a\":1,}", "01", "1.", "-", "tru", "\"abc", "\"\\x\"", "{} {}", "{'a':1}",
-                            "[1 2]", "{\"a\" 1}", "\"\\ud800\"", "\"tab\there\"", "// c\n{}"})
+    for (const char* bad : {"", "{", "[1,]", "{\"a\":1,}", "01", "1.", "-", "tru", "\"abc", "\"\\x\"", "{} {}",
+                            "{'a':1}", "[1 2]", "{\"a\" 1}", "\"\\ud800\"", "\"tab\there\"", "// c\n{}"})
     {
         std::string failure;
         CHECK(!runtime::json::Parse(bad, failure));
@@ -214,23 +218,25 @@ static void TestJson()
     }
 
     // Nesting is limited, and the limit is exact.
-    const auto nested = [](int depth) { return std::string(static_cast<std::size_t>(depth), '[') + std::string(static_cast<std::size_t>(depth), ']'); };
+    const auto nested = [](int depth)
+    { return std::string(static_cast<std::size_t>(depth), '[') + std::string(static_cast<std::size_t>(depth), ']'); };
     CHECK(runtime::json::Parse(nested(65), error));
     CHECK(!runtime::json::Parse(nested(66), error));
 }
 
 static void TestRepoSpec()
 {
-    const auto plain = runtime::ParseRepoSpec("Gaftherman/angelscript-raylib");
-    CHECK(plain && plain->user == "Gaftherman" && plain->repo == "angelscript-raylib" && plain->tag.empty());
+    const auto plain = runtime::ParseRepoSpec("someone/angelscript-sample");
+    CHECK(plain && plain->user == "someone" && plain->repo == "angelscript-sample" && plain->tag.empty());
     const auto tagged = runtime::ParseRepoSpec("a-b/c.d_e@v1.2.3-rc+1");
     CHECK(tagged && tagged->user == "a-b" && tagged->repo == "c.d_e" && tagged->tag == "v1.2.3-rc+1");
-    for (const char* bad : {"", "a", "a/b/c", "/b", "a/", "C:\\x", "C:/x/y", "a/b@", "@v1", ".x/..", "a/.b", "a b/c", "a/b c",
-                            "https://github.com/a/b", "a/b@v1/2"})
+    for (const char* bad : {"", "a", "a/b/c", "/b", "a/", "C:\\x", "C:/x/y", "a/b@", "@v1", ".x/..", "a/.b", "a b/c",
+                            "a/b c", "https://github.com/a/b", "a/b@v1/2"})
         CHECK(!runtime::ParseRepoSpec(bad));
 
     std::mt19937 random(11);
-    const auto word = [&](std::string_view alphabet) {
+    const auto word = [&](std::string_view alphabet)
+    {
         std::string result;
         for (std::size_t i = 0, n = 1 + random() % 12; i < n; ++i)
             result += alphabet[random() % alphabet.size()];
@@ -249,7 +255,8 @@ static void TestRepoSpec()
     CHECK(asset == "angelscript-raylib-as2.39.0-windows-x64.tar.gz");
     CHECK(runtime::ReleaseUrl("https://github.com/", latest, asset) ==
           "https://github.com/u/angelscript-raylib/releases/latest/download/" + asset);
-    CHECK(runtime::ReleaseUrl("file:///x", tag, asset) == "file:///x/u/angelscript-raylib/releases/download/v0.1.0/" + asset);
+    CHECK(runtime::ReleaseUrl("file:///x", tag, asset) ==
+          "file:///x/u/angelscript-raylib/releases/download/v0.1.0/" + asset);
     CHECK(!runtime::AssetSystem().empty() && !runtime::AssetArchitecture().empty());
 }
 
@@ -268,14 +275,16 @@ static void TestProject()
             chain.push_back(chain.back() / ("d" + std::to_string(level)));
         std::filesystem::create_directories(chain.back());
         const auto level = random() % chain.size();
-        std::ofstream(chain[level] / "as.json") << R"({"name":"p","addons":["raylib","tools/x","lib/y.dll"],"other":1})";
+        std::ofstream(chain[level] / "as.json")
+            << R"({"name":"p","addons":["raylib","tools/x","lib/y.dll"],"other":1})";
         if (level > 0)
             std::ofstream(chain[0] / "as.json") << R"({"addons":["farther"]})"; // Must lose to the nearer file.
 
         std::string error;
         const auto project = runtime::FindProject(chain.back() / "script.as", error);
         CHECK(project && error.empty());
-        CHECK(project->file == chain[level] / "as.json" || project->file == (chain[level] / "as.json").lexically_normal());
+        CHECK(project->file == chain[level] / "as.json" ||
+              project->file == (chain[level] / "as.json").lexically_normal());
         CHECK(project->addons.size() == 3 && project->addons[0] == "raylib");
         CHECK(project->addons[1] == runtime::Utf8((chain[level] / "tools" / "x").lexically_normal()));
         CHECK(project->addons[2] == runtime::Utf8((chain[level] / "lib" / "y.dll").lexically_normal()));

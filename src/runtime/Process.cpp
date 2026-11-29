@@ -130,4 +130,4 @@ int RunProcess(std::span<const std::string> argv, const std::filesystem::path& w
     return 1;
 }
 #endif
-}
+} // namespace runtime

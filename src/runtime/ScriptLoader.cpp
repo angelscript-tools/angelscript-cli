@@ -1,9 +1,8 @@
 #include "runtime/ScriptLoader.h"
 
-#include <scriptbuilder.h>
-
 #include <filesystem>
 #include <iostream>
+#include <scriptbuilder.h>
 #include <system_error>
 
 namespace runtime
@@ -63,8 +62,8 @@ LoadedScript LoadScript(asIScriptEngine& engine, std::string_view path, IncludeR
     CScriptBuilder builder;
     IncludeContext includeContext{&resolver, &engine};
     builder.SetIncludeCallback(LoadInclude, &includeContext);
-    if (builder.StartNewModule(&engine, "script") < 0 ||
-        builder.AddSectionFromFile(filename.c_str()) < 0 || builder.BuildModule() < 0)
+    if (builder.StartNewModule(&engine, "script") < 0 || builder.AddSectionFromFile(filename.c_str()) < 0 ||
+        builder.BuildModule() < 0)
     {
         std::cerr << "Could not build " << filename << '\n';
         return {};
@@ -75,4 +74,4 @@ LoadedScript LoadScript(asIScriptEngine& engine, std::string_view path, IncludeR
     return {engine.GetModule("script"), PathToUtf8(absolute.parent_path())};
 #endif
 }
-}
+} // namespace runtime

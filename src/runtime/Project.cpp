@@ -99,9 +99,8 @@ std::optional<Project> FindProject(const fs::path& start, std::string& error)
                     error = Utf8(file) + ": \"addons\" must hold non-empty strings";
                     return std::nullopt;
                 }
-                project.addons.push_back(IsAddonPath(item.string)
-                                             ? Utf8((folder / FromUtf8(item.string)).lexically_normal())
-                                             : item.string);
+                project.addons.push_back(
+                    IsAddonPath(item.string) ? Utf8((folder / FromUtf8(item.string)).lexically_normal()) : item.string);
             }
             return project;
         }
@@ -109,4 +108,4 @@ std::optional<Project> FindProject(const fs::path& start, std::string& error)
             return std::nullopt;
     }
 }
-}
+} // namespace runtime

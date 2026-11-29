@@ -1,4 +1,5 @@
 #include "cli/Commands.h"
+
 #include "cli/AddonCommand.h"
 #include "cli/CommandLine.h"
 #ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
@@ -21,9 +22,8 @@ namespace cli
 {
 static int RunScript(const ScriptOptions& options)
 {
-    return runtime::Execute({options.path, options.args, options.dapHost, options.dapPort,
-                             options.checkOnly, options.noJit, options.aotExport, options.aotLoad,
-                             options.addons, options.noProject});
+    return runtime::Execute({options.path, options.args, options.dapHost, options.dapPort, options.checkOnly,
+                             options.noJit, options.aotExport, options.aotLoad, options.addons, options.noProject});
 }
 
 static int CheckScript(const ScriptOptions& options)
@@ -69,8 +69,8 @@ static void PrintUsage(std::ostream& output)
 static void PrintVersion()
 {
     const auto jit = runtime::CreateJitProvider();
-    std::cout << "angelscript " ANGELSCRIPT_CLI_VERSION " (AngelScript " ANGELSCRIPT_VERSION_STRING
-                 ", jit: " << jit->Name() << ")\n";
+    std::cout << "angelscript " ANGELSCRIPT_CLI_VERSION " (AngelScript " ANGELSCRIPT_VERSION_STRING ", jit: "
+              << jit->Name() << ")\n";
 }
 
 static int DumpPredefined(const ScriptOptions& options)
@@ -128,4 +128,4 @@ int Run(std::span<const std::string_view> args)
     }
     return 2;
 }
-}
+} // namespace cli

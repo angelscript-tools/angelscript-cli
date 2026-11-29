@@ -66,9 +66,8 @@ std::string LibraryFileName(const std::string& name)
 
 bool IsValidAddonName(std::string_view name)
 {
-    return !name.empty() && std::ranges::all_of(name, [](unsigned char c) {
-        return std::isalnum(c) || c == '_' || c == '-';
-    });
+    return !name.empty() &&
+           std::ranges::all_of(name, [](unsigned char c) { return std::isalnum(c) || c == '_' || c == '-'; });
 }
 
 static fs::path ExecutableDirectory()
@@ -160,7 +159,8 @@ std::optional<AddonManifest> ReadManifest(const fs::path& folder, std::string& e
         return std::nullopt;
     }
     AddonManifest manifest;
-    const auto text_of = [&](std::string_view key, std::string& out) {
+    const auto text_of = [&](std::string_view key, std::string& out)
+    {
         const auto* value = root->Find(key);
         if (value && value->kind == json::Value::Kind::String)
             out = value->string;
@@ -218,4 +218,4 @@ std::vector<InstalledAddon> ScanInstalled(const fs::path& extraRoot)
     }
     return found;
 }
-}
+} // namespace runtime

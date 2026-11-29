@@ -40,4 +40,4 @@ void DapSession::Poll()
 {
     debugger_.Poll();
 }
-}
+} // namespace runtime

@@ -52,6 +52,6 @@ struct CommandLine
 };
 
 /** @brief Parses arguments before the script path, preserving every subsequent argument. */
-CommandLine ParseCommandLine(std::span<const std::string_view> args,
-                             std::span<const Command> commands, const Command& defaultCommand);
-}
+CommandLine ParseCommandLine(std::span<const std::string_view> args, std::span<const Command> commands,
+                             const Command& defaultCommand);
+} // namespace cli

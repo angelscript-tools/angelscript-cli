@@ -21,19 +21,20 @@ std::optional<std::filesystem::path> ResolveAddon(std::string_view spec, std::st
  */
 class AddonSet
 {
-public:
+  public:
     AddonSet() = default;
     AddonSet(const AddonSet&) = delete;
     AddonSet& operator=(const AddonSet&) = delete;
     ~AddonSet();
 
-    /** @brief Loads each addon, checks it and lets it register on the engine; prints why and returns false on failure. */
+    /** @brief Loads each addon, checks it and lets it register on the engine; prints why and returns false on failure.
+     */
     bool LoadAll(asIScriptEngine& engine, std::span<const std::string_view> specs);
 
-private:
+  private:
     bool Load(asIScriptEngine& engine, std::string_view spec);
 
     std::vector<void*> handles;
     std::deque<std::string> directories;
 };
-}
+} // namespace runtime

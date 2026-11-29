@@ -39,7 +39,8 @@ std::filesystem::path FromUtf8(std::string_view text);
 /** @brief The environment variable's value, or an empty string when it is unset. */
 std::string EnvironmentValue(const char* name);
 
-/** @brief The shared library file name of an addon on this platform: `<name>.dll`, `lib<name>.so` or `lib<name>.dylib`. */
+/** @brief The shared library file name of an addon on this platform: `<name>.dll`, `lib<name>.so` or `lib<name>.dylib`.
+ */
 std::string LibraryFileName(const std::string& name);
 
 /** @brief Whether the text is a valid addon name: letters, digits, '_' and '-'. */
@@ -56,4 +57,4 @@ std::optional<AddonManifest> ReadManifest(const std::filesystem::path& folder, s
 
 /** @brief Every addon folder in the search roots (and in `extraRoot` when not empty), once per distinct folder. */
 std::vector<InstalledAddon> ScanInstalled(const std::filesystem::path& extraRoot = {});
-}
+} // namespace runtime

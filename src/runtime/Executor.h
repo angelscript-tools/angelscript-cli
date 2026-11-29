@@ -23,4 +23,4 @@ struct ExecutionRequest
 
 /** @brief Compiles the script and returns its process exit code. */
 int Execute(const ExecutionRequest& request);
-}
+} // namespace runtime

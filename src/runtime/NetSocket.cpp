@@ -4,9 +4,9 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include <mutex>
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#include <mutex>
 #else
 #include <netdb.h>
 #include <netinet/in.h>
@@ -44,8 +44,7 @@ NetSocket::Winsock::Winsock()
     ++winsockUsers;
 }
 
-NetSocket::Winsock::Winsock(Winsock&& other) noexcept
-    : active_(std::exchange(other.active_, false))
+NetSocket::Winsock::Winsock(Winsock&& other) noexcept : active_(std::exchange(other.active_, false))
 {
 }
 
@@ -80,8 +79,7 @@ static int LastSocketError()
 #endif
 }
 
-template<class Handle>
-static int EnableSocketOption(Handle handle, int option)
+template <class Handle> static int EnableSocketOption(Handle handle, int option)
 {
     const int enabled = 1;
     return setsockopt(handle, SOL_SOCKET, option, reinterpret_cast<const char*>(&enabled),
@@ -275,4 +273,4 @@ void NetSocket::RequireOpen() const
     if (!IsOpen())
         throw std::runtime_error("socket is closed");
 }
-}
+} // namespace runtime

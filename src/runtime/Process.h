@@ -15,4 +15,4 @@ namespace runtime
  * @note Its standard output and error are the ones of this process.
  */
 int RunProcess(std::span<const std::string> argv, const std::filesystem::path& workingDirectory, std::string& error);
-}
+} // namespace runtime

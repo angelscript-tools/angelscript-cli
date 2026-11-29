@@ -11,4 +11,4 @@ namespace cli
  * @return The process exit code: 0 success, 1 failure, 2 invalid command line.
  */
 int RunAddonCommand(std::span<const std::string_view> args);
-}
+} // namespace cli

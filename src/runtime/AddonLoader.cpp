@@ -2,9 +2,8 @@
 
 #include "runtime/AddonRegistry.h"
 
-#include <angelscript-cli/addon.h>
-
 #include <algorithm>
+#include <angelscript-cli/addon.h>
 #include <iostream>
 #include <system_error>
 
@@ -156,7 +155,8 @@ bool AddonSet::Load(asIScriptEngine& engine, std::string_view spec)
     if (!info || !info->name)
         reject = "it does not export asc_addon_get_info and asc_addon_register";
     else if (info->abi != ASC_ADDON_ABI)
-        reject = "it uses addon ABI " + std::to_string(info->abi) + " and this CLI uses " + std::to_string(ASC_ADDON_ABI);
+        reject =
+            "it uses addon ABI " + std::to_string(info->abi) + " and this CLI uses " + std::to_string(ASC_ADDON_ABI);
     else if (info->angelscript_version != ANGELSCRIPT_VERSION)
         reject = "it was built for AngelScript " + std::to_string(info->angelscript_version) + " and this CLI uses " +
                  std::to_string(ANGELSCRIPT_VERSION);
@@ -185,4 +185,4 @@ bool AddonSet::Load(asIScriptEngine& engine, std::string_view spec)
     }
     return true;
 }
-}
+} // namespace runtime

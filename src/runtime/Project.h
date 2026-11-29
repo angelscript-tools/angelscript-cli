@@ -37,4 +37,4 @@ std::optional<std::vector<std::string>> CollectAddonSpecs(const std::filesystem:
 
 /** @brief Whether an addon value is a path (it has a separator or a library suffix) rather than a name. */
 bool IsAddonPath(const std::string& value);
-}
+} // namespace runtime

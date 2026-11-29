@@ -1,4 +1,5 @@
 #include "runtime/Net.h"
+
 #include "runtime/NetSocket.h"
 
 #include <algorithm>
@@ -14,12 +15,17 @@ namespace runtime
 {
 class TcpStream
 {
-public:
+  public:
     /** @brief Owns the connected socket and its unread bytes. */
-    explicit TcpStream(NetSocket socket) : socket_(std::move(socket)) {}
+    explicit TcpStream(NetSocket socket) : socket_(std::move(socket))
+    {
+    }
 
     /** @brief Sends the entire string and returns the byte count. */
-    int Send(std::string_view data) const { return socket_.Send(data); }
+    int Send(std::string_view data) const
+    {
+        return socket_.Send(data);
+    }
 
     /** @brief Reads up to maxBytes bytes. Zero returns an empty string without reading. */
     std::string Receive(std::size_t maxBytes)
@@ -66,9 +72,12 @@ public:
     }
 
     /** @brief Reports whether the connection is open locally, until close or observed EOF. */
-    bool IsOpen() const { return socket_.IsOpen(); }
+    bool IsOpen() const
+    {
+        return socket_.IsOpen();
+    }
 
-private:
+  private:
     bool FillBuffer()
     {
         if (unread_.empty() && socket_.IsOpen())
@@ -86,15 +95,19 @@ private:
     std::string_view unread_;
 };
 
-template<class T>
-class SocketHandle
+template <class T> class SocketHandle
 {
-public:
+  public:
     /** @brief Takes ownership of a socket and starts with one script reference. */
-    explicit SocketHandle(NetSocket socket) : socket_(std::move(socket)) {}
+    explicit SocketHandle(NetSocket socket) : socket_(std::move(socket))
+    {
+    }
 
     /** @brief Adds a script reference. */
-    static void AddRef(asIScriptGeneric* call) { ++Self(call).references_; }
+    static void AddRef(asIScriptGeneric* call)
+    {
+        ++Self(call).references_;
+    }
 
     /** @brief Drops a script reference and destroys the socket when the last one is gone. */
     static void Release(asIScriptGeneric* call)
@@ -105,13 +118,22 @@ public:
     }
 
     /** @brief Closes the underlying socket. */
-    static void Close(asIScriptGeneric* call) { Get(call).Close(); }
+    static void Close(asIScriptGeneric* call)
+    {
+        Get(call).Close();
+    }
 
     /** @brief Returns the socket associated with the script method call. */
-    static T& Get(asIScriptGeneric* call) { return Self(call).socket_; }
+    static T& Get(asIScriptGeneric* call)
+    {
+        return Self(call).socket_;
+    }
 
-private:
-    static SocketHandle& Self(asIScriptGeneric* call) { return *static_cast<SocketHandle*>(call->GetObject()); }
+  private:
+    static SocketHandle& Self(asIScriptGeneric* call)
+    {
+        return *static_cast<SocketHandle*>(call->GetObject());
+    }
 
     T socket_;
     std::atomic<unsigned> references_{1};
@@ -120,8 +142,7 @@ private:
 using ListenerHandle = SocketHandle<NetSocket>;
 using StreamHandle = SocketHandle<TcpStream>;
 
-template<class Function>
-static void WithScriptException(std::string_view operation, Function invoke)
+template <class Function> static void WithScriptException(std::string_view operation, Function invoke)
 {
     try
     {
@@ -142,53 +163,54 @@ static std::string_view StringArgument(asIScriptGeneric* call)
 
 static void Connect(asIScriptGeneric* call)
 {
-    WithScriptException("tcpConnect", [call] {
-        call->SetReturnAddress(new StreamHandle(NetSocket::Connect(StringArgument(call), call->GetArgWord(1))));
-    });
+    WithScriptException(
+        "tcpConnect", [call]
+        { call->SetReturnAddress(new StreamHandle(NetSocket::Connect(StringArgument(call), call->GetArgWord(1)))); });
 }
 
 static void Listen(asIScriptGeneric* call)
 {
-    WithScriptException("tcpListen", [call] {
-        call->SetReturnAddress(new ListenerHandle(NetSocket::Listen(StringArgument(call), call->GetArgWord(1))));
-    });
+    WithScriptException(
+        "tcpListen", [call]
+        { call->SetReturnAddress(new ListenerHandle(NetSocket::Listen(StringArgument(call), call->GetArgWord(1)))); });
 }
 
 static void Port(asIScriptGeneric* call)
 {
-    WithScriptException("TcpListener.port", [call] {
-        call->SetReturnWord(ListenerHandle::Get(call).Port());
-    });
+    WithScriptException("TcpListener.port", [call] { call->SetReturnWord(ListenerHandle::Get(call).Port()); });
 }
 
 static void Accept(asIScriptGeneric* call)
 {
-    WithScriptException("TcpListener.accept", [call] {
-        call->SetReturnAddress(new StreamHandle(ListenerHandle::Get(call).Accept()));
-    });
+    WithScriptException("TcpListener.accept",
+                        [call] { call->SetReturnAddress(new StreamHandle(ListenerHandle::Get(call).Accept())); });
 }
 
 static void Send(asIScriptGeneric* call)
 {
-    WithScriptException("TcpSocket.send", [call] {
-        call->SetReturnDWord(static_cast<asDWORD>(StreamHandle::Get(call).Send(StringArgument(call))));
-    });
+    WithScriptException(
+        "TcpSocket.send",
+        [call] { call->SetReturnDWord(static_cast<asDWORD>(StreamHandle::Get(call).Send(StringArgument(call)))); });
 }
 
 static void Receive(asIScriptGeneric* call)
 {
-    WithScriptException("TcpSocket.receive", [call] {
-        auto data = StreamHandle::Get(call).Receive(call->GetArgDWord(0));
-        call->SetReturnObject(&data);
-    });
+    WithScriptException("TcpSocket.receive",
+                        [call]
+                        {
+                            auto data = StreamHandle::Get(call).Receive(call->GetArgDWord(0));
+                            call->SetReturnObject(&data);
+                        });
 }
 
 static void ReceiveLine(asIScriptGeneric* call)
 {
-    WithScriptException("TcpSocket.receiveLine", [call] {
-        auto line = StreamHandle::Get(call).ReceiveLine();
-        call->SetReturnObject(&line);
-    });
+    WithScriptException("TcpSocket.receiveLine",
+                        [call]
+                        {
+                            auto line = StreamHandle::Get(call).ReceiveLine();
+                            call->SetReturnObject(&line);
+                        });
 }
 
 static void IsOpen(asIScriptGeneric* call)
@@ -196,8 +218,7 @@ static void IsOpen(asIScriptGeneric* call)
     call->SetReturnByte(StreamHandle::Get(call).IsOpen());
 }
 
-template<class Handle>
-static bool RegisterSocketType(asIScriptEngine& engine, const char* name)
+template <class Handle> static bool RegisterSocketType(asIScriptEngine& engine, const char* name)
 {
     return engine.RegisterObjectType(name, 0, asOBJ_REF) >= 0 &&
            engine.RegisterObjectBehaviour(name, asBEHAVE_ADDREF, "void f()", asFUNCTION(Handle::AddRef),
@@ -215,17 +236,14 @@ bool RegisterNet(asIScriptEngine& engine)
                                        asCALL_GENERIC) >= 0 &&
            engine.RegisterObjectMethod("TcpSocket", "string receive(uint maxBytes)", asFUNCTION(Receive),
                                        asCALL_GENERIC) >= 0 &&
-           engine.RegisterObjectMethod("TcpSocket", "string receiveLine()", asFUNCTION(ReceiveLine),
-                                       asCALL_GENERIC) >= 0 &&
-           engine.RegisterObjectMethod("TcpSocket", "bool isOpen() const", asFUNCTION(IsOpen),
-                                       asCALL_GENERIC) >= 0 &&
-           engine.RegisterObjectMethod("TcpListener", "uint16 port() const", asFUNCTION(Port),
-                                       asCALL_GENERIC) >= 0 &&
-           engine.RegisterObjectMethod("TcpListener", "TcpSocket@ accept()", asFUNCTION(Accept),
-                                       asCALL_GENERIC) >= 0 &&
+           engine.RegisterObjectMethod("TcpSocket", "string receiveLine()", asFUNCTION(ReceiveLine), asCALL_GENERIC) >=
+               0 &&
+           engine.RegisterObjectMethod("TcpSocket", "bool isOpen() const", asFUNCTION(IsOpen), asCALL_GENERIC) >= 0 &&
+           engine.RegisterObjectMethod("TcpListener", "uint16 port() const", asFUNCTION(Port), asCALL_GENERIC) >= 0 &&
+           engine.RegisterObjectMethod("TcpListener", "TcpSocket@ accept()", asFUNCTION(Accept), asCALL_GENERIC) >= 0 &&
            engine.RegisterGlobalFunction("TcpSocket@ tcpConnect(const string &in host, uint16 port)",
                                          asFUNCTION(Connect), asCALL_GENERIC) >= 0 &&
            engine.RegisterGlobalFunction("TcpListener@ tcpListen(const string &in host, uint16 port)",
                                          asFUNCTION(Listen), asCALL_GENERIC) >= 0;
 }
-}
+} // namespace runtime

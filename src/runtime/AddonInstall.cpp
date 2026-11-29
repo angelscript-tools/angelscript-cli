@@ -4,9 +4,8 @@
 #include "runtime/Process.h"
 #include "runtime/Sha256.h"
 
-#include <angelscript-cli/addon.h>
-
 #include <algorithm>
+#include <angelscript-cli/addon.h>
 #include <cctype>
 #include <fstream>
 #include <iostream>
@@ -20,9 +19,10 @@ namespace fs = std::filesystem;
 
 static bool AllOf(std::string_view text, std::string_view extra)
 {
-    return !text.empty() && std::ranges::all_of(text, [&](unsigned char c) {
-        return std::isalnum(c) || extra.find(static_cast<char>(c)) != std::string_view::npos;
-    });
+    return !text.empty() &&
+           std::ranges::all_of(
+               text, [&](unsigned char c)
+               { return std::isalnum(c) || extra.find(static_cast<char>(c)) != std::string_view::npos; });
 }
 
 std::optional<RepoSpec> ParseRepoSpec(std::string_view text)
@@ -90,8 +90,10 @@ std::string ReleaseUrl(std::string_view base, const RepoSpec& spec, std::string_
 /** Removes a folder tree when it goes out of scope. */
 class TempFolder
 {
-public:
-    explicit TempFolder(fs::path path) : path(std::move(path)) {}
+  public:
+    explicit TempFolder(fs::path path) : path(std::move(path))
+    {
+    }
     TempFolder(const TempFolder&) = delete;
     TempFolder& operator=(const TempFolder&) = delete;
     ~TempFolder()
@@ -99,9 +101,12 @@ public:
         std::error_code ignored;
         fs::remove_all(path, ignored);
     }
-    const fs::path& Path() const { return path; }
+    const fs::path& Path() const
+    {
+        return path;
+    }
 
-private:
+  private:
     fs::path path;
 };
 
@@ -200,8 +205,8 @@ static std::optional<fs::path> Download(const RepoSpec& spec, const fs::path& fo
     const std::string asset = ReleaseAssetName(spec, ANGELSCRIPT_VERSION_STRING, AssetSystem(), AssetArchitecture());
     const std::string url = ReleaseUrl(base, spec, asset);
     std::cout << "Downloading " << url << "\n";
-    const std::vector<std::string> fetch = {"curl", "--fail", "--location", "--silent", "--show-error", "--output",
-                                            asset, url};
+    const std::vector<std::string> fetch = {"curl",         "--fail",   "--location", "--silent",
+                                            "--show-error", "--output", asset,        url};
     std::string error;
     const int code = RunProcess(fetch, folder, error);
     if (code != 0)
@@ -212,8 +217,8 @@ static std::optional<fs::path> Download(const RepoSpec& spec, const fs::path& fo
                   << AssetSystem() << "-" << AssetArchitecture() << ". To compile it here, add --build.\n";
         return std::nullopt;
     }
-    const std::vector<std::string> fetchSum = {"curl", "--fail", "--location", "--silent", "--show-error",
-                                               "--output", asset + ".sha256", url + ".sha256"};
+    const std::vector<std::string> fetchSum = {"curl",         "--fail",   "--location",      "--silent",
+                                               "--show-error", "--output", asset + ".sha256", url + ".sha256"};
     if (RunProcess(fetchSum, folder, error) == 0)
     {
         const auto expected = ReadFirstToken(folder / (asset + ".sha256"));
@@ -231,7 +236,8 @@ static std::optional<fs::path> Download(const RepoSpec& spec, const fs::path& fo
 }
 
 /** Builds a source tree (a folder, or a clone of the spec) and returns the folder it produced. */
-static std::optional<fs::path> Build(const std::string& source, const std::optional<RepoSpec>& spec, const fs::path& work)
+static std::optional<fs::path> Build(const std::string& source, const std::optional<RepoSpec>& spec,
+                                     const fs::path& work)
 {
     fs::path sourceDir = FromUtf8(source);
     if (spec)
@@ -251,7 +257,8 @@ static std::optional<fs::path> Build(const std::string& source, const std::optio
     else
         sourceDir = fs::absolute(sourceDir);
 
-    const std::vector<std::string> configure = {"cmake", "-S", Utf8(sourceDir), "-B", "build", "-DCMAKE_BUILD_TYPE=Release"};
+    const std::vector<std::string> configure = {"cmake", "-S",    Utf8(sourceDir),
+                                                "-B",    "build", "-DCMAKE_BUILD_TYPE=Release"};
     const std::vector<std::string> build = {"cmake", "--build", "build", "--config", "Release"};
     if (!Run(configure, work) || !Run(build, work))
         return std::nullopt;
@@ -275,7 +282,8 @@ int InstallAddon(const InstallRequest& request)
     const auto spec = local ? std::nullopt : ParseRepoSpec(request.source);
     if (!local && !spec)
     {
-        std::cerr << "'" << request.source << "' is not a folder, an archive or a GitHub repository (user/repo[@tag]).\n";
+        std::cerr << "'" << request.source
+                  << "' is not a folder, an archive or a GitHub repository (user/repo[@tag]).\n";
         return 2;
     }
     if (local && request.build && !fs::is_directory(source, code))
@@ -380,4 +388,4 @@ int RemoveAddon(const std::string& name, const fs::path& directory)
     std::cout << "Removed " << name << " from " << Utf8(root) << '\n';
     return 0;
 }
-}
+} // namespace runtime

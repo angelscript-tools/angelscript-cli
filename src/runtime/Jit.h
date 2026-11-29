@@ -10,7 +10,7 @@ namespace runtime
 /** @brief Attaches a JIT implementation to an AngelScript engine. */
 class JitProvider
 {
-public:
+  public:
     /** @brief Destroys the JIT provider. */
     virtual ~JitProvider() = default;
 
@@ -36,7 +36,7 @@ public:
 /** @brief Represents the interpreter-only build of the CLI. */
 class NullJit final : public JitProvider
 {
-public:
+  public:
     /** @brief Leaves the engine configured for interpretation. */
     bool Attach(asIScriptEngine& engine) override;
 
@@ -80,4 +80,4 @@ bool JitBuiltIn();
 
 /** @brief Creates the JIT provider of this build: angelsea when it is built in, NullJit otherwise. */
 std::unique_ptr<JitProvider> CreateJitProvider();
-}
+} // namespace runtime

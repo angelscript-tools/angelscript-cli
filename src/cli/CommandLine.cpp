@@ -24,8 +24,8 @@ static std::optional<int> ParsePort(std::string_view value)
     return port;
 }
 
-CommandLine ParseCommandLine(std::span<const std::string_view> args,
-                             std::span<const Command> commands, const Command& defaultCommand)
+CommandLine ParseCommandLine(std::span<const std::string_view> args, std::span<const Command> commands,
+                             const Command& defaultCommand)
 {
     CommandLine result;
     while (!args.empty())
@@ -104,4 +104,4 @@ CommandLine ParseCommandLine(std::span<const std::string_view> args,
         return result;
     return UsageError("Expected a script path");
 }
-}
+} // namespace cli

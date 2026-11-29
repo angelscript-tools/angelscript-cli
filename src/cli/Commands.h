@@ -7,4 +7,4 @@ namespace cli
 {
 /** @brief Parses the arguments after the executable name and dispatches the CLI command. */
 int Run(std::span<const std::string_view> args);
-}
+} // namespace cli

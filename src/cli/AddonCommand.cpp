@@ -3,9 +3,8 @@
 #include "runtime/AddonInstall.h"
 #include "runtime/AddonRegistry.h"
 
-#include <angelscript-cli/addon.h>
-
 #include <algorithm>
+#include <angelscript-cli/addon.h>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -75,8 +74,8 @@ static int Show(std::span<const std::string_view> args)
             std::cout << "version:     " << match->manifest->version << '\n';
             if (!match->manifest->description.empty())
                 std::cout << "description: " << match->manifest->description << '\n';
-            std::cout << "AngelScript: " << (match->manifest->angelscript.empty() ? "not stated" : match->manifest->angelscript)
-                      << '\n'
+            std::cout << "AngelScript: "
+                      << (match->manifest->angelscript.empty() ? "not stated" : match->manifest->angelscript) << '\n'
                       << "ABI:         " << match->manifest->abi << '\n';
         }
         std::cout << "status:      " << Status(*match) << '\n'
@@ -105,10 +104,12 @@ static int Show(std::span<const std::string_view> args)
     for (const auto& addon : installed)
     {
         const std::string version = addon.manifest ? addon.manifest->version : "-";
-        const std::string engine = addon.manifest && !addon.manifest->angelscript.empty() ? addon.manifest->angelscript : "-";
+        const std::string engine =
+            addon.manifest && !addon.manifest->angelscript.empty() ? addon.manifest->angelscript : "-";
         const std::string abi = addon.manifest ? std::to_string(addon.manifest->abi) : "-";
-        std::cout << "  " << std::left << std::setw(14) << addon.name << std::setw(10) << version << std::setw(13) << engine
-                  << std::setw(5) << abi << std::setw(24) << Status(addon) << runtime::Utf8(addon.folder) << '\n';
+        std::cout << "  " << std::left << std::setw(14) << addon.name << std::setw(10) << version << std::setw(13)
+                  << engine << std::setw(5) << abi << std::setw(24) << Status(addon) << runtime::Utf8(addon.folder)
+                  << '\n';
     }
     return 0;
 }
@@ -207,4 +208,4 @@ int RunAddonCommand(std::span<const std::string_view> args)
     PrintUsage(std::cerr);
     return 2;
 }
-}
+} // namespace cli

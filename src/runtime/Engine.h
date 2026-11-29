@@ -24,4 +24,4 @@ using ContextPtr = std::unique_ptr<asIScriptContext, ContextRelease>;
 
 /** @brief Creates an engine with diagnostics and deferred global initialization. */
 EnginePtr CreateEngine();
-}
+} // namespace runtime

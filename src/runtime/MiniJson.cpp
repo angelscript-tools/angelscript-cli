@@ -1,7 +1,7 @@
 #include "runtime/MiniJson.h"
 
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 
 namespace runtime::json
 {
@@ -11,8 +11,10 @@ constexpr int MaxDepth = 64;
 
 class Parser
 {
-public:
-    Parser(std::string_view text, std::string& error) : text(text), error(error) {}
+  public:
+    Parser(std::string_view text, std::string& error) : text(text), error(error)
+    {
+    }
 
     std::optional<Value> Run()
     {
@@ -26,7 +28,7 @@ public:
         return value;
     }
 
-private:
+  private:
     std::nullopt_t Fail(const std::string& message)
     {
         if (error.empty())
@@ -217,14 +219,30 @@ private:
             const char escape = text[position++];
             switch (escape)
             {
-            case '"': out += '"'; break;
-            case '\\': out += '\\'; break;
-            case '/': out += '/'; break;
-            case 'b': out += '\b'; break;
-            case 'f': out += '\f'; break;
-            case 'n': out += '\n'; break;
-            case 'r': out += '\r'; break;
-            case 't': out += '\t'; break;
+            case '"':
+                out += '"';
+                break;
+            case '\\':
+                out += '\\';
+                break;
+            case '/':
+                out += '/';
+                break;
+            case 'b':
+                out += '\b';
+                break;
+            case 'f':
+                out += '\f';
+                break;
+            case 'n':
+                out += '\n';
+                break;
+            case 'r':
+                out += '\r';
+                break;
+            case 't':
+                out += '\t';
+                break;
             case 'u':
             {
                 std::uint32_t code = 0;
@@ -289,7 +307,7 @@ private:
     std::string& error;
     std::size_t position = 0;
 };
-}
+} // namespace
 
 const Value* Value::Find(std::string_view key) const
 {
@@ -308,4 +326,4 @@ std::optional<Value> Parse(std::string_view text, std::string& error)
     Parser parser(text, error);
     return parser.Run();
 }
-}
+} // namespace runtime::json

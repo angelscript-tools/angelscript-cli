@@ -47,4 +47,4 @@ int InstallAddon(const InstallRequest& request);
 
 /** @brief Deletes an installed addon folder; returns 0, or 1 when it is not installed. */
 int RemoveAddon(const std::string& name, const std::filesystem::path& directory);
-}
+} // namespace runtime

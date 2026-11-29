@@ -14,7 +14,7 @@ namespace runtime
 /** @brief Compiles script bytecode to native code with the angelsea JIT (C to MIR). */
 class AngelseaJit final : public JitProvider
 {
-public:
+  public:
     /** @brief Creates a provider that is not attached to an engine yet. */
     AngelseaJit();
 
@@ -33,7 +33,7 @@ public:
     /** @brief Loads `<base>.dll|.so|.dylib` and `<base>.externs`; returns the number of installed functions. */
     std::size_t LoadAot(asIScriptModule& module, std::string_view base) override;
 
-private:
+  private:
     std::unique_ptr<angelsea::Jit> jit_;
 };
-}
+} // namespace runtime

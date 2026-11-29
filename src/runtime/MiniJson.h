@@ -37,4 +37,4 @@ struct Value
  * @return The value, or std::nullopt on a syntax error or when nesting exceeds 64 levels.
  */
 std::optional<Value> Parse(std::string_view text, std::string& error);
-}
+} // namespace runtime::json

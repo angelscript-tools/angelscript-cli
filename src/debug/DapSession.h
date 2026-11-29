@@ -9,7 +9,7 @@ namespace runtime
 /** @brief Owns a DAP server and its attachment to one script context. */
 class DapSession
 {
-public:
+  public:
     /** @brief Creates a session for an engine and context that outlive it. */
     DapSession(asIScriptEngine& engine, asIScriptContext& context, std::string_view rootDir);
 
@@ -22,10 +22,10 @@ public:
     /** @brief Processes pending debugger work between script executions. */
     void Poll();
 
-private:
+  private:
     StdHostAdapter adapter_;
     asIDBHostDebugger debugger_;
     asIScriptContext& context_;
     bool attached_ = false;
 };
-}
+} // namespace runtime

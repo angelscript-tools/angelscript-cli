@@ -48,12 +48,13 @@
 /** What the CLI offers to an addon while it registers. Read-only; the pointers are valid during asc_addon_register. */
 typedef struct asc_host_api
 {
-    uint32_t abi;                     /**< ASC_ADDON_ABI of the CLI. */
-    uint32_t size;                    /**< sizeof(asc_host_api) of the CLI; a larger value only adds fields at the end. */
-    int angelscript_version;          /**< ANGELSCRIPT_VERSION the CLI engine was built from. */
-    const char* angelscript_options;  /**< asGetLibraryOptions() of the CLI engine. */
+    uint32_t abi;            /**< ASC_ADDON_ABI of the CLI. */
+    uint32_t size;           /**< sizeof(asc_host_api) of the CLI; a larger value only adds fields at the end. */
+    int angelscript_version; /**< ANGELSCRIPT_VERSION the CLI engine was built from. */
+    const char* angelscript_options;           /**< asGetLibraryOptions() of the CLI engine. */
     asIScriptContext* (*active_context)(void); /**< The host's asGetActiveContext, for natives called from scripts. */
-    void (*log)(int level, const char* message); /**< Writes a line to the CLI's stderr; level 0 error, 1 warning, 2 info. */
+    void (*log)(int level,
+                const char* message); /**< Writes a line to the CLI's stderr; level 0 error, 1 warning, 2 info. */
     const char* addon_dir;            /**< UTF-8 folder the addon library was loaded from. */
 } asc_host_api;
 
@@ -67,11 +68,11 @@ typedef struct asc_addon_info
 } asc_addon_info;
 
 /** Defines asc_addon_get_info for an addon with the given name and version (string literals). */
-#define ASC_ADDON_INFO(addon_name, addon_version)                                                     \
-    ASC_ADDON_EXPORT const asc_addon_info* asc_addon_get_info(void)                                   \
-    {                                                                                                 \
-        static const asc_addon_info info = {ASC_ADDON_ABI, addon_name, addon_version, ANGELSCRIPT_VERSION}; \
-        return &info;                                                                                 \
+#define ASC_ADDON_INFO(addon_name, addon_version)                                                                      \
+    ASC_ADDON_EXPORT const asc_addon_info* asc_addon_get_info(void)                                                    \
+    {                                                                                                                  \
+        static const asc_addon_info info = {ASC_ADDON_ABI, addon_name, addon_version, ANGELSCRIPT_VERSION};            \
+        return &info;                                                                                                  \
     }
 
 #endif

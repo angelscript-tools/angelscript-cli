@@ -12,8 +12,8 @@ static void ReportMessage(const asSMessageInfo* message, void*)
     else if (message->type == asMSGTYPE_WARNING)
         kind = "warning";
 
-    std::cerr << message->section << ':' << message->row << ':' << message->col
-              << ": " << kind << ": " << message->message << '\n';
+    std::cerr << message->section << ':' << message->row << ':' << message->col << ": " << kind << ": "
+              << message->message << '\n';
 }
 
 void EngineRelease::operator()(asIScriptEngine* engine) const
@@ -41,4 +41,4 @@ EnginePtr CreateEngine()
     }
     return engine;
 }
-}
+} // namespace runtime

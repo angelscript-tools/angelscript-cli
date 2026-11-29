@@ -1,11 +1,10 @@
 #pragma once
 
+#include <angelscript.h>
 #include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
-
-#include <angelscript.h>
 
 // Introspects an initialized AngelScript engine and emits a predefined stub file.
 //
@@ -33,7 +32,7 @@ struct RegistryBaseline
 };
 
 /** @brief Records the registry counts now, to dump only what is registered after this point. */
-inline RegistryBaseline CaptureRegistryBaseline(asIScriptEngine *engine)
+inline RegistryBaseline CaptureRegistryBaseline(asIScriptEngine* engine)
 {
     RegistryBaseline baseline;
     baseline.enums = engine->GetEnumCount();
@@ -58,7 +57,7 @@ inline RegistryBaseline CaptureRegistryBaseline(asIScriptEngine *engine)
  * @param out The output stream where the predefined AngelScript stub declarations will be written.
  * @param baseline Entries of each kind below these counts are skipped, so only what came after is dumped.
  */
-inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const RegistryBaseline &baseline = {})
+inline void DumpRegistry(asIScriptEngine* engine, std::FILE* out, const RegistryBaseline& baseline = {})
 {
     if (engine == nullptr || out == nullptr)
     {
@@ -70,12 +69,13 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     // behaviours and list factories, such as '$list' constructors for array templates. These exist
     // only to satisfy internal engine mechanisms and are not legal AngelScript identifiers in user
     // source code, so emitting them would produce syntax errors when the stub is parsed.
-    auto containsInternalMarker = [](const char *str) -> bool {
+    auto containsInternalMarker = [](const char* str) -> bool
+    {
         if (str == nullptr)
         {
             return false;
         }
-        for (const char *p = str; *p != '\0'; ++p)
+        for (const char* p = str; *p != '\0'; ++p)
         {
             if (*p == '$')
             {
@@ -124,12 +124,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT enumCount = engine->GetEnumCount();
     for (asUINT i = baseline.enums; i < enumCount; ++i)
     {
-        asITypeInfo *t = engine->GetEnumByIndex(i);
+        asITypeInfo* t = engine->GetEnumByIndex(i);
         if (t == nullptr)
         {
             continue;
         }
-        const char *name = t->GetName();
+        const char* name = t->GetName();
         if (name == nullptr || containsInternalMarker(name))
         {
             continue;
@@ -142,7 +142,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         for (asUINT v = 0; v < valCount; ++v)
         {
             asINT64 val = 0;
-            const char *valName = t->GetEnumValueByIndex(v, &val);
+            const char* valName = t->GetEnumValueByIndex(v, &val);
             if (valName == nullptr || containsInternalMarker(valName))
             {
                 continue;
@@ -150,7 +150,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
             enumDef.values.push_back(EnumValue{valName, static_cast<long long>(val)});
         }
 
-        const char *rawNs = t->GetNamespace();
+        const char* rawNs = t->GetNamespace();
         const std::string ns = (rawNs != nullptr) ? rawNs : "";
         namespaces[ns].enums.push_back(enumDef);
     }
@@ -161,12 +161,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT typedefCount = engine->GetTypedefCount();
     for (asUINT i = baseline.typedefs; i < typedefCount; ++i)
     {
-        asITypeInfo *t = engine->GetTypedefByIndex(i);
+        asITypeInfo* t = engine->GetTypedefByIndex(i);
         if (t == nullptr)
         {
             continue;
         }
-        const char *name = t->GetName();
+        const char* name = t->GetName();
         if (name == nullptr || containsInternalMarker(name))
         {
             continue;
@@ -175,14 +175,14 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         // GetUnderlyingTypeId, not GetTypedefTypeId: the latter was deprecated in 2.39.0 and is
         // compiled only under AS_DEPRECATED, which this build does not define.
         const int typeId = t->GetUnderlyingTypeId();
-        const char *underlying = engine->GetTypeDeclaration(typeId, true);
+        const char* underlying = engine->GetTypeDeclaration(typeId, true);
         if (underlying == nullptr || containsInternalMarker(underlying))
         {
             continue;
         }
 
         const std::string decl = "typedef " + std::string(underlying) + " " + std::string(name) + ";";
-        const char *rawNs = t->GetNamespace();
+        const char* rawNs = t->GetNamespace();
         const std::string ns = (rawNs != nullptr) ? rawNs : "";
         namespaces[ns].typedefs.push_back(decl);
     }
@@ -195,12 +195,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT funcdefCount = engine->GetFuncdefCount();
     for (asUINT i = baseline.funcdefs; i < funcdefCount; ++i)
     {
-        asITypeInfo *t = engine->GetFuncdefByIndex(i);
+        asITypeInfo* t = engine->GetFuncdefByIndex(i);
         if (t == nullptr)
         {
             continue;
         }
-        const char *name = t->GetName();
+        const char* name = t->GetName();
         if (name != nullptr && containsInternalMarker(name))
         {
             continue;
@@ -214,24 +214,24 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         // Skipping it loses nothing a stub wants. It is not a global funcdef; it belongs to
         // `array<T>`, and a stub that declared a bare `funcdef bool less(...)` at namespace level
         // would be describing something the engine does not have.
-        if (asITypeInfo *parent = t->GetParentType(); parent != nullptr)
+        if (asITypeInfo* parent = t->GetParentType(); parent != nullptr)
         {
             continue;
         }
 
-        asIScriptFunction *sig = t->GetFuncdefSignature();
+        asIScriptFunction* sig = t->GetFuncdefSignature();
         if (sig == nullptr)
         {
             continue;
         }
-        const char *decl = sig->GetDeclaration(false, true, true);
+        const char* decl = sig->GetDeclaration(false, true, true);
         if (decl == nullptr || containsInternalMarker(decl))
         {
             continue;
         }
 
         std::string declStr = decl;
-        const char *rawNs = t->GetNamespace();
+        const char* rawNs = t->GetNamespace();
         const std::string ns = (rawNs != nullptr) ? rawNs : "";
 
         if (!ns.empty())
@@ -281,12 +281,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT objCount = engine->GetObjectTypeCount();
     for (asUINT i = baseline.objectTypes; i < objCount; ++i)
     {
-        asITypeInfo *t = engine->GetObjectTypeByIndex(i);
+        asITypeInfo* t = engine->GetObjectTypeByIndex(i);
         if (t == nullptr)
         {
             continue;
         }
-        const char *name = t->GetName();
+        const char* name = t->GetName();
         if (name == nullptr || containsInternalMarker(name))
         {
             continue;
@@ -303,14 +303,14 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         std::vector<std::string> bases;
-        asITypeInfo *baseType = t->GetBaseType();
+        asITypeInfo* baseType = t->GetBaseType();
         if (baseType != nullptr)
         {
-            const char *baseName = baseType->GetName();
+            const char* baseName = baseType->GetName();
             if (baseName != nullptr && !containsInternalMarker(baseName))
             {
-                const char *baseNs = baseType->GetNamespace();
-                const char *typeNs = t->GetNamespace();
+                const char* baseNs = baseType->GetNamespace();
+                const char* typeNs = t->GetNamespace();
                 const std::string baseNsStr = (baseNs != nullptr) ? baseNs : "";
                 const std::string typeNsStr = (typeNs != nullptr) ? typeNs : "";
                 if (!baseNsStr.empty() && baseNsStr != typeNsStr)
@@ -327,14 +327,14 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         const asUINT ifaceCount = t->GetInterfaceCount();
         for (asUINT j = 0; j < ifaceCount; ++j)
         {
-            asITypeInfo *iface = t->GetInterface(j);
+            asITypeInfo* iface = t->GetInterface(j);
             if (iface != nullptr)
             {
-                const char *ifaceName = iface->GetName();
+                const char* ifaceName = iface->GetName();
                 if (ifaceName != nullptr && !containsInternalMarker(ifaceName))
                 {
-                    const char *ifaceNs = iface->GetNamespace();
-                    const char *typeNs = t->GetNamespace();
+                    const char* ifaceNs = iface->GetNamespace();
+                    const char* typeNs = t->GetNamespace();
                     const std::string ifaceNsStr = (ifaceNs != nullptr) ? ifaceNs : "";
                     const std::string typeNsStr = (typeNs != nullptr) ? typeNs : "";
                     if (!ifaceNsStr.empty() && ifaceNsStr != typeNsStr)
@@ -363,7 +363,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         const asUINT propCount = t->GetPropertyCount();
         for (asUINT p = 0; p < propCount; ++p)
         {
-            const char *propDecl = t->GetPropertyDeclaration(p, false);
+            const char* propDecl = t->GetPropertyDeclaration(p, false);
             if (propDecl == nullptr || containsInternalMarker(propDecl))
             {
                 continue;
@@ -392,18 +392,17 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         for (asUINT b = 0; b < behaviourCount; ++b)
         {
             asEBehaviours behaviour = asBEHAVE_CONSTRUCT;
-            asIScriptFunction *fn = t->GetBehaviourByIndex(b, &behaviour);
+            asIScriptFunction* fn = t->GetBehaviourByIndex(b, &behaviour);
             if (fn == nullptr)
             {
                 continue;
             }
-            if (behaviour != asBEHAVE_CONSTRUCT && behaviour != asBEHAVE_DESTRUCT &&
-                behaviour != asBEHAVE_FACTORY)
+            if (behaviour != asBEHAVE_CONSTRUCT && behaviour != asBEHAVE_DESTRUCT && behaviour != asBEHAVE_FACTORY)
             {
                 continue;
             }
 
-            const char *behaviourDecl = fn->GetDeclaration(false, false, true);
+            const char* behaviourDecl = fn->GetDeclaration(false, false, true);
             if (behaviourDecl == nullptr || containsInternalMarker(behaviourDecl))
             {
                 continue;
@@ -420,12 +419,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         const asUINT methodCount = t->GetMethodCount();
         for (asUINT m = 0; m < methodCount; ++m)
         {
-            asIScriptFunction *method = t->GetMethodByIndex(m, true);
+            asIScriptFunction* method = t->GetMethodByIndex(m, true);
             if (method == nullptr)
             {
                 continue;
             }
-            const char *methodDecl = method->GetDeclaration(false, false, true);
+            const char* methodDecl = method->GetDeclaration(false, false, true);
             if (methodDecl == nullptr || containsInternalMarker(methodDecl))
             {
                 continue;
@@ -438,7 +437,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
             classDef.methods.push_back(methodStr);
         }
 
-        const char *rawNs = t->GetNamespace();
+        const char* rawNs = t->GetNamespace();
         const std::string ns = (rawNs != nullptr) ? rawNs : "";
         namespaces[ns].classes.push_back(classDef);
     }
@@ -449,25 +448,24 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT globalPropCount = engine->GetGlobalPropertyCount();
     for (asUINT i = baseline.globalProperties; i < globalPropCount; ++i)
     {
-        const char *propName = nullptr;
-        const char *propNs = nullptr;
+        const char* propName = nullptr;
+        const char* propNs = nullptr;
         int typeId = 0;
         bool isConst = false;
-        const int r = engine->GetGlobalPropertyByIndex(i, &propName, &propNs, &typeId, &isConst,
-                                                       nullptr, nullptr, nullptr);
+        const int r =
+            engine->GetGlobalPropertyByIndex(i, &propName, &propNs, &typeId, &isConst, nullptr, nullptr, nullptr);
         if (r < 0 || propName == nullptr || containsInternalMarker(propName))
         {
             continue;
         }
 
-        const char *typeDecl = engine->GetTypeDeclaration(typeId, true);
+        const char* typeDecl = engine->GetTypeDeclaration(typeId, true);
         if (typeDecl == nullptr || containsInternalMarker(typeDecl))
         {
             continue;
         }
 
-        const std::string decl = (isConst ? "const " : "") + std::string(typeDecl) + " " +
-                                 std::string(propName) + ";";
+        const std::string decl = (isConst ? "const " : "") + std::string(typeDecl) + " " + std::string(propName) + ";";
         const std::string ns = (propNs != nullptr) ? propNs : "";
         namespaces[ns].properties.push_back(decl);
     }
@@ -480,12 +478,12 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
     const asUINT globalFuncCount = engine->GetGlobalFunctionCount();
     for (asUINT i = baseline.globalFunctions; i < globalFuncCount; ++i)
     {
-        asIScriptFunction *func = engine->GetGlobalFunctionByIndex(i);
+        asIScriptFunction* func = engine->GetGlobalFunctionByIndex(i);
         if (func == nullptr)
         {
             continue;
         }
-        const char *decl = func->GetDeclaration(false, true, true);
+        const char* decl = func->GetDeclaration(false, true, true);
         if (decl == nullptr || containsInternalMarker(decl))
         {
             continue;
@@ -527,22 +525,20 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
 
     // Emission Pass
     // 1. Output the header comment block explaining the origin and purpose of this stub.
-    std::fprintf(out,
-                 "// This file was generated by angelscript --dump-predefined.\n"
-                 "//\n"
-                 "// It represents the AngelScript engine's own registration table dumped directly from the\n"
-                 "// runtime, rather than an approximate or hand-written description of it. It reflects every\n"
-                 "// type, property, method, and function that the engine has actually registered.\n"
-                 "// Editing it by hand defeats the point: any manual changes will diverge from what the engine\n"
-                 "// really accepts, and will be overwritten whenever the registry is regenerated.\n\n");
+    std::fprintf(out, "// This file was generated by angelscript --dump-predefined.\n"
+                      "//\n"
+                      "// It represents the AngelScript engine's own registration table dumped directly from the\n"
+                      "// runtime, rather than an approximate or hand-written description of it. It reflects every\n"
+                      "// type, property, method, and function that the engine has actually registered.\n"
+                      "// Editing it by hand defeats the point: any manual changes will diverge from what the engine\n"
+                      "// really accepts, and will be overwritten whenever the registry is regenerated.\n\n");
 
     // 2. Output each namespace block. The global namespace has an empty name ("") and is emitted
     // without any wrapping block, while named namespaces are enclosed in `namespace <ns> { ... }`.
-    for (const auto &[ns, content] : namespaces)
+    for (const auto& [ns, content] : namespaces)
     {
-        const bool isEmpty = content.enums.empty() && content.typedefs.empty() &&
-                             content.funcdefs.empty() && content.classes.empty() &&
-                             content.properties.empty() && content.functions.empty();
+        const bool isEmpty = content.enums.empty() && content.typedefs.empty() && content.funcdefs.empty() &&
+                             content.classes.empty() && content.properties.empty() && content.functions.empty();
         if (isEmpty)
         {
             continue;
@@ -558,11 +554,11 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Enums
-        for (const EnumDef &enm : content.enums)
+        for (const EnumDef& enm : content.enums)
         {
             std::fprintf(out, "%senum %s\n", indent.c_str(), enm.name.c_str());
             std::fprintf(out, "%s{\n", indent.c_str());
-            for (const EnumValue &val : enm.values)
+            for (const EnumValue& val : enm.values)
             {
                 std::fprintf(out, "%s%s = %lld,\n", innerIndent.c_str(), val.name.c_str(), val.value);
             }
@@ -570,7 +566,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Typedefs
-        for (const std::string &td : content.typedefs)
+        for (const std::string& td : content.typedefs)
         {
             std::fprintf(out, "%s%s\n", indent.c_str(), td.c_str());
         }
@@ -580,7 +576,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Funcdefs
-        for (const std::string &fd : content.funcdefs)
+        for (const std::string& fd : content.funcdefs)
         {
             std::fprintf(out, "%s%s\n", indent.c_str(), fd.c_str());
         }
@@ -590,15 +586,15 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Object Types (Classes)
-        for (const ClassDef &cls : content.classes)
+        for (const ClassDef& cls : content.classes)
         {
             std::fprintf(out, "%s%s\n", indent.c_str(), cls.header.c_str());
             std::fprintf(out, "%s{\n", indent.c_str());
-            for (const std::string &prop : cls.properties)
+            for (const std::string& prop : cls.properties)
             {
                 std::fprintf(out, "%s%s\n", innerIndent.c_str(), prop.c_str());
             }
-            for (const std::string &method : cls.methods)
+            for (const std::string& method : cls.methods)
             {
                 std::fprintf(out, "%s%s\n", innerIndent.c_str(), method.c_str());
             }
@@ -606,7 +602,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Global Properties
-        for (const std::string &prop : content.properties)
+        for (const std::string& prop : content.properties)
         {
             std::fprintf(out, "%s%s\n", indent.c_str(), prop.c_str());
         }
@@ -616,7 +612,7 @@ inline void DumpRegistry(asIScriptEngine *engine, std::FILE *out, const Registry
         }
 
         // Global Functions
-        for (const std::string &func : content.functions)
+        for (const std::string& func : content.functions)
         {
             std::fprintf(out, "%s%s\n", indent.c_str(), func.c_str());
         }
