@@ -2,9 +2,6 @@
 
 #include "cli/AddonCommand.h"
 #include "cli/CommandLine.h"
-#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
-#include "runtime/DumpRegistry.h"
-#endif
 #include "runtime/AddonLoader.h"
 #include "runtime/Engine.h"
 #include "runtime/Executor.h"
@@ -13,7 +10,11 @@
 #include "runtime/Stdlib.h"
 
 #include <angelscript.h>
+#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
+#include <angelscript-api-dumper/api_dumper.hpp>
+#endif
 #include <array>
+#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <vector>
@@ -94,12 +95,13 @@ static int DumpPredefined(const ScriptOptions& options)
     if (!specs)
         return 2;
     const std::vector<std::string_view> views(specs->begin(), specs->end());
-    RegistryBaseline baseline; // Zero counts dump everything; with --only-addons it skips what exists before them.
+    // Zero counts dump everything; with --only-addons it skips what exists before them.
+    as_api_dumper::Baseline baseline;
     if (options.onlyAddons)
-        baseline = CaptureRegistryBaseline(engine.get());
+        baseline = as_api_dumper::Capture(engine.get());
     if (!addons.LoadAll(*engine, views))
         return 2;
-    DumpRegistry(engine.get(), stdout, baseline);
+    as_api_dumper::Dump(engine.get(), stdout, baseline);
     return 0;
 #endif
 }

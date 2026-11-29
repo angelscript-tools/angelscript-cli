@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-28
+
+### Changed
+
+- `--dump-predefined` now uses the standalone header-only [angelscript-api-dumper](https://github.com/angelscript-tools/angelscript-api-dumper) library (`external/angelscript-api-dumper`, pinned at `v0.1.0`) instead of the internal `DumpRegistry.h` header, keeping the generated `.as.predefined` output identical.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-cli/compare/v1.4.1...v1.5.0
+
 ## [1.4.1] - 2026-11-28
 
 ### Fixed

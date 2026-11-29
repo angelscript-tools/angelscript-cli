@@ -9,14 +9,14 @@ Every submodule in `external/` is pinned by its gitlink to a stable release tag 
 
 ## Steps
 
-1. Fetch tags inside the target submodule (`angelscript`, `angelscript-dap`, `angelscript-engine`, or `angelscript-jit`) and check out the target stable tag (no `-rc`, `-beta`, `-alpha`, `-dev`, `-pre`, `-snapshot`):
+1. Fetch tags inside the target submodule (`angelscript`, `angelscript-api-dumper`, `angelscript-dap`, `angelscript-engine`, or `angelscript-jit`) and check out the target stable tag (no `-rc`, `-beta`, `-alpha`, `-dev`, `-pre`, `-snapshot`):
    ```sh
    git -C external/<name> fetch --tags
    git -C external/<name> checkout <tag>
    ```
    Expected result: `external/<name>` HEAD points to the peeled commit of `<tag>`.
 2. Update `tag = <tag>` under `[submodule "external/<name>"]` in `.gitmodules` to match.
-3. Run the pin gate from the repository root:
+3. Stage the new gitlink and `.gitmodules` (`git add external/<name> .gitmodules`); the gate compares the indexed gitlink, so it fails before this step. Then run the pin gate from the repository root:
    ```sh
    python scripts/check-submodule-pins.py --report
    ```

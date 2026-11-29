@@ -12,6 +12,8 @@ add_executable(angelscript-cli-unit
 configure_cli_target(angelscript-cli-unit)
 target_include_directories(angelscript-cli-unit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
 target_include_directories(angelscript-cli-unit SYSTEM PRIVATE "${ANGELSCRIPT_SDK}/angelscript/include")
+target_include_directories(angelscript-cli-unit SYSTEM PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../external/angelscript-api-dumper/include")
 add_test(NAME cli-unit COMMAND angelscript-cli-unit)
 
 # Two copies of a tiny addon, each in its own folder as `--addon <folder>` and `--addon <name>` expect:

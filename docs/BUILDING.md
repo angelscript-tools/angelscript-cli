@@ -13,6 +13,8 @@ cmake --build --preset windows-x64
 ctest --preset windows-x64
 ```
 
+The `--dump-predefined` stub dumper comes from [angelscript-api-dumper](https://github.com/angelscript-tools/angelscript-api-dumper) (`external/angelscript-api-dumper`); the build uses only its `include/` directory, so its nested submodules do not need to be initialized.
+
 ## JIT (optional)
 
 The interpreter is the default. The JIT is [angelscript-jit](https://github.com/angelscript-tools/angelscript-jit), a fork of [angelsea](https://github.com/asumagic/angelsea) kept working on the current AngelScript release. It needs AngelScript 2.33 or later and a 64-bit Windows or Linux x86-64 target, or arm64 (experimental). Fetch its dependencies and set the option:

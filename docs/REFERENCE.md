@@ -43,7 +43,7 @@ Built in: strings and string utilities, arrays, dictionaries, math, files, files
 
 ### Editor support
 
-[`examples/angelscript-cli.as.predefined`](../examples/angelscript-cli.as.predefined) describes every type and function the CLI registers (`string`, `array`, `dictionary`, `file`, `datetime`, `filesystem`, `TcpSocket`, `println`, `getArgs` and more), so [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) checks your scripts without reporting those names as unknown. [`examples/angelscript.rules.json`](../examples/angelscript.rules.json) declares the engine version. Regenerate the stub for another build with `angelscript --dump-predefined > my.as.predefined`.
+[`examples/angelscript-cli.as.predefined`](../examples/angelscript-cli.as.predefined) describes every type and function the CLI registers (`string`, `array`, `dictionary`, `file`, `datetime`, `filesystem`, `TcpSocket`, `println`, `getArgs` and more), so [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) checks your scripts without reporting those names as unknown. [`examples/angelscript.rules.json`](../examples/angelscript.rules.json) declares the engine version. Regenerate the stub for another build with `angelscript --dump-predefined > my.as.predefined`. Stub generation comes from [angelscript-api-dumper](https://github.com/angelscript-tools/angelscript-api-dumper) and needs AngelScript 2.39.0 or later.
 
 ## Debug a script
 
