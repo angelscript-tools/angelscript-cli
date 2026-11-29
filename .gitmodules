@@ -18,4 +18,4 @@
 [submodule "external/angelscript-api-dumper"]
 	path = external/angelscript-api-dumper
 	url = https://github.com/angelscript-tools/angelscript-api-dumper.git
-	tag = v0.1.0
+	tag = v0.2.0

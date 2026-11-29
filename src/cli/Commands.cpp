@@ -3,20 +3,22 @@
 #include "cli/AddonCommand.h"
 #include "cli/CommandLine.h"
 #include "runtime/AddonLoader.h"
+#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
+#include "runtime/ClangFormatStyle.h"
+#endif
 #include "runtime/Engine.h"
 #include "runtime/Executor.h"
 #include "runtime/Jit.h"
 #include "runtime/Project.h"
 #include "runtime/Stdlib.h"
 
+#include <algorithm>
 #include <angelscript.h>
-#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
-#include <angelscript-api-dumper/api_dumper.hpp>
-#endif
 #include <array>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <string>
 #include <vector>
 
 namespace cli
@@ -50,6 +52,7 @@ static constexpr std::array Commands = {
 static void PrintUsage(std::ostream& output)
 {
     output << "Usage: angelscript [run | check] [options] <script.as> [args...]\n"
+              "       angelscript --dump-predefined [--addon <name|path>] [--only-addons] [--format[=<path>]]\n"
               "  --dap-port <port>  Start a DAP session on a port from 1 to 65535\n"
               "  --dap-host <host>  Set the DAP listen host (default 127.0.0.1)\n"
               "  --check            Compile the script only\n"
@@ -62,6 +65,9 @@ static void PrintUsage(std::ostream& output)
               "  --version          Print the runtime version\n"
               "  --dump-predefined  Print the API every script sees as an .as.predefined stub\n"
               "                     (with --addon, the API of those addons too; --only-addons prints only theirs)\n"
+              "  --format[=<path>]   Format --dump-predefined using a .clang-format file\n"
+              "                     Bare --format searches the current directory and its parents.\n"
+              "                     Use --format=<path> to specify a style file or directory.\n"
               "  --help             Print this help\n"
               "\n"
               "Manage addons with: angelscript addon show | install | remove   (`plugin` works the same)\n";
@@ -81,6 +87,18 @@ static int DumpPredefined(const ScriptOptions& options)
     std::cerr << "--dump-predefined needs an engine built against AngelScript 2.39.0 or later\n";
     return 2;
 #else
+    as_api_dumper::DumpOptions style;
+    if (options.formatPath)
+    {
+        std::string error;
+        const auto loaded = runtime::LoadClangFormat(*options.formatPath, error);
+        if (!loaded)
+        {
+            std::cerr << error << '\n';
+            return 2;
+        }
+        style = *loaded;
+    }
     runtime::AddonSet addons; // Declared before the engine: addon libraries must outlive it.
     const auto engine = runtime::CreateEngine();
     if (!engine)
@@ -101,7 +119,7 @@ static int DumpPredefined(const ScriptOptions& options)
         baseline = as_api_dumper::Capture(engine.get());
     if (!addons.LoadAll(*engine, views))
         return 2;
-    as_api_dumper::Dump(engine.get(), stdout, baseline);
+    as_api_dumper::Dump(engine.get(), stdout, baseline, style);
     return 0;
 #endif
 }
@@ -109,7 +127,15 @@ static int DumpPredefined(const ScriptOptions& options)
 int Run(std::span<const std::string_view> args)
 {
     if (!args.empty() && (args.front() == "addon" || args.front() == "plugin"))
-        return RunAddonCommand(args.subspan(1));
+    {
+        const auto addonArgs = args.subspan(1);
+        if (std::ranges::any_of(addonArgs, IsFormatOption))
+        {
+            std::cerr << "--format requires --dump-predefined\n";
+            return 2;
+        }
+        return RunAddonCommand(addonArgs);
+    }
     const auto parsed = ParseCommandLine(args, Commands, Commands.front());
     switch (parsed.action)
     {

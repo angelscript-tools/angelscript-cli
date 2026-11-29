@@ -22,6 +22,7 @@ struct ScriptOptions
     std::vector<std::string_view> addons;
     bool noProject = false;
     bool onlyAddons = false;
+    std::optional<std::string_view> formatPath; // An empty view requests a search from the current directory.
 };
 
 /** @brief Maps a subcommand name to its handler and script requirement. */
@@ -50,6 +51,12 @@ struct CommandLine
     Action action = Action::Command;
     std::string error;
 };
+
+/** @brief Whether an argument selects the stub's `.clang-format` style. */
+constexpr bool IsFormatOption(std::string_view arg)
+{
+    return arg == "--format" || arg.starts_with("--format=");
+}
 
 /** @brief Parses arguments before the script path, preserving every subsequent argument. */
 CommandLine ParseCommandLine(std::span<const std::string_view> args, std::span<const Command> commands,

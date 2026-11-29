@@ -11,7 +11,7 @@
 | `asc --dap-port 9002 script.as` | Wait for a debugger on port 9002, then run |
 | `asc --addon raylib script.as` | Load a native [addon](ADDONS.md) (repeatable) before compiling |
 | `asc addon show \| install \| remove` | See, install (a release, a folder, an archive, or `--build`) and remove [addons](ADDONS.md); `plugin` is a synonym |
-| `asc --dump-predefined [--addon name] [--only-addons]` | Print the API scripts see, addons included (or only theirs), as an `.as.predefined` stub |
+| `asc --dump-predefined [--addon name] [--only-addons] [--format[=<path>]]` | Print the API scripts see, addons included (or only theirs), as an `.as.predefined` stub |
 | `asc --version`, `asc --help` | Print the version or the usage |
 
 Exit codes: **0** success or `void main()`, **1** compile or runtime error, **2** invalid command line. A script with `int main()` supplies its own code.
@@ -44,6 +44,23 @@ Built in: strings and string utilities, arrays, dictionaries, math, files, files
 ### Editor support
 
 [`examples/angelscript-cli.as.predefined`](../examples/angelscript-cli.as.predefined) describes every type and function the CLI registers (`string`, `array`, `dictionary`, `file`, `datetime`, `filesystem`, `TcpSocket`, `println`, `getArgs` and more), so [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) checks your scripts without reporting those names as unknown. [`examples/angelscript.rules.json`](../examples/angelscript.rules.json) declares the engine version. Regenerate the stub for another build with `angelscript --dump-predefined > my.as.predefined`. Stub generation comes from [angelscript-api-dumper](https://github.com/angelscript-tools/angelscript-api-dumper) and needs AngelScript 2.39.0 or later.
+
+## Stub formatting
+
+Use `--format` with `--dump-predefined` to apply the nearest `.clang-format` found by searching the current directory and its parents. Use `--format=<path>` to read a specific file or the `.clang-format` inside a directory. A plain `--dump-predefined` uses the dumper's default layout.
+
+| `.clang-format` key | Effect on the stub |
+| --- | --- |
+| `UseTab` | `Never` uses spaces. Any other nonempty value uses tabs |
+| `IndentWidth` | Spaces per indentation level. `TabWidth` is the fallback when `IndentWidth` has no valid value |
+| `BreakBeforeBraces` | `Allman` puts the opening brace on a new line. `Attach` keeps it on the same line |
+| `MaxEmptyLinesToKeep` | `0` removes the trailing blank line. A positive value keeps it |
+| `ReferenceAlignment` | `Left`, `Right`, or `Middle` controls spacing around `&`. `Pointer` follows `PointerAlignment` |
+| `PointerAlignment` | `Left`, `Right`, or `Middle` controls spacing around `@` |
+
+The reader accepts `Key: value` lines, `#` comments, and single or double quotes. It ignores `BasedOnStyle` and other unsupported keys. The dumper's defaults apply to settings with no usable value after applying the rules in the table.
+
+The dump exits **0** on success. Using `--format` without `--dump-predefined`, finding no `.clang-format` during automatic lookup, or supplying a missing or unreadable style path prints an error to stderr and exits **2**.
 
 ## Debug a script
 

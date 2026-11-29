@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(angelscript-cli VERSION 1.5.0 LANGUAGES CXX)
+project(angelscript-cli VERSION 1.6.0 LANGUAGES CXX)
 
 option(ANGELSCRIPT_CLI_BUILD_TESTS "Build and register the CLI tests" ON)
 
@@ -104,7 +104,9 @@ if(EXISTS "${helper_header}")
         list(APPEND cli_optional_addons ANGELSCRIPT_CLI_HAS_EXCEPTION_ROUTINES=1)
     endif()
 endif()
+set(ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED OFF)
 if(ANGELSCRIPT_ENGINE_NUMBER GREATER_EQUAL 23900)
+    set(ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED ON)
     list(APPEND cli_optional_addons ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED=1)
 endif()
 angelscript_engine_force_legacy_std(as_addons)
@@ -150,6 +152,9 @@ add_executable(angelscript-cli
     src/runtime/Executor.cpp
     src/runtime/Jit.cpp
 )
+if(ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED)
+    target_sources(angelscript-cli PRIVATE src/runtime/ClangFormatStyle.cpp)
+endif()
 if(ANGELSCRIPT_CLI_HAS_DAP)
     target_sources(angelscript-cli PRIVATE src/debug/DapSession.cpp)
 endif()

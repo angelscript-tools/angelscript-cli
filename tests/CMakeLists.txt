@@ -9,6 +9,10 @@ add_executable(angelscript-cli-unit
     ../src/runtime/Project.cpp
     ../src/runtime/Sha256.cpp
 )
+if(ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED)
+    target_sources(angelscript-cli-unit PRIVATE ../src/runtime/ClangFormatStyle.cpp)
+    target_compile_definitions(angelscript-cli-unit PRIVATE ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED=1)
+endif()
 configure_cli_target(angelscript-cli-unit)
 target_include_directories(angelscript-cli-unit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
 target_include_directories(angelscript-cli-unit SYSTEM PRIVATE "${ANGELSCRIPT_SDK}/angelscript/include")
@@ -38,7 +42,7 @@ endforeach()
 target_compile_definitions(asc-test-addon-badabi PRIVATE SAMPLE_BAD_ABI=1)
 
 set(cli_core_cases hello args stdlib int-main void-main compile-error exception jit-hot check-ok check-fail include
-    no-entry usage install init version help net-echo net-refused net-closed dump-predefined
+    no-entry usage install init version help net-echo net-refused net-closed dump-predefined dump-format
     addon addon-name addon-dump addon-abi addon-missing addon-unknown addon-only-addons)
 # `addon install` downloads with curl and unpacks with tar; the test serves a local file:// release tree.
 find_program(ANGELSCRIPT_CLI_CURL NAMES curl)
@@ -72,12 +76,17 @@ set(cli_expected_jit unavailable)
 if(ANGELSCRIPT_CLI_JIT STREQUAL "angelsea")
     set(cli_expected_jit angelsea)
 endif()
+set(cli_check_dump_snapshot OFF)
+if(requested_sdk STREQUAL bundled_sdk AND ANGELSCRIPT_ENGINE_VERSION STREQUAL "2.39.0")
+    set(cli_check_dump_snapshot ON)
+endif()
 foreach(integration_case IN LISTS cli_cases)
     add_test(NAME "cli-${integration_case}"
         COMMAND "${CMAKE_COMMAND}" "-DCLI=$<TARGET_FILE:angelscript-cli>" "-DCASE=${integration_case}"
                 "-DVERSION=${PROJECT_VERSION}"
                 "-DENGINE_VERSION=${ANGELSCRIPT_ENGINE_VERSION}"
                 "-DENGINE_NUMBER=${ANGELSCRIPT_ENGINE_NUMBER}"
+                "-DCHECK_DUMP_SNAPSHOT=${cli_check_dump_snapshot}"
                 "-DEXPECTED_JIT=${cli_expected_jit}"
                 "-DADDONS=${CMAKE_BINARY_DIR}/test-addons"
                 "-DWORK=${CMAKE_BINARY_DIR}/addon-test-${integration_case}"

@@ -1,6 +1,9 @@
 #include "cli/CommandLine.h"
 #include "runtime/AddonInstall.h"
 #include "runtime/AddonRegistry.h"
+#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
+#include "runtime/ClangFormatStyle.h"
+#endif
 #include "runtime/Jit.h"
 #include "runtime/MiniJson.h"
 #include "runtime/Project.h"
@@ -141,6 +144,143 @@ static void TestSubcommands()
         CHECK(reserved.options.path.empty());
     }
 }
+
+static void TestDumpFormatArguments()
+{
+    CHECK(!Parse(std::to_array<std::string_view>({"--dump-predefined"})).options.formatPath);
+    const auto nearest = Parse(std::to_array<std::string_view>({"--dump-predefined", "--format"}));
+    CHECK(nearest.action == cli::Action::DumpPredefined);
+    CHECK(nearest.options.formatPath && nearest.options.formatPath->empty());
+    const auto explicitPath = Parse(std::to_array<std::string_view>({"--format=some folder", "--dump-predefined"}));
+    CHECK(explicitPath.action == cli::Action::DumpPredefined);
+    CHECK(explicitPath.options.formatPath == "some folder");
+    CHECK(Parse(std::to_array<std::string_view>({"--dump-predefined", "--format="})).action == cli::Action::Error);
+    for (const std::string_view flag : {"--help", "--version"})
+    {
+        const auto emptyPath = Parse(std::to_array<std::string_view>({flag, "--format=", "--dump-predefined"}));
+        CHECK(emptyPath.action == cli::Action::Error);
+        CHECK(emptyPath.error == "--format= requires a path");
+    }
+    CHECK(Parse(std::to_array<std::string_view>({"--format", "--help"})).action == cli::Action::Error);
+    CHECK(Parse(std::to_array<std::string_view>({"--version", "--format"})).action == cli::Action::Error);
+    const auto helpAfterFormat =
+        Parse(std::to_array<std::string_view>({"--format", "--help", "hello.as", "--dump-predefined"}));
+    CHECK(helpAfterFormat.action == cli::Action::Error);
+    CHECK(helpAfterFormat.error == "--format requires --dump-predefined");
+    CHECK(Parse(std::to_array<std::string_view>({"--version", "run", "hello.as", "--format"})).action ==
+          cli::Action::Version);
+    const auto helpWithDump =
+        Parse(std::to_array<std::string_view>({"--help", "--format", "--addon", "sample", "--dump-predefined"}));
+    CHECK(helpWithDump.action == cli::Action::Help);
+    CHECK(Parse(std::to_array<std::string_view>({"init", "--format"})).action == cli::Action::Error);
+
+    const auto script = Parse(std::to_array<std::string_view>({"hello.as", "--format"}));
+    CHECK(script.action == cli::Action::Command);
+    CHECK(!script.options.formatPath && script.options.args.size() == 1 && script.options.args.front() == "--format");
+}
+
+#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
+static void TestClangFormatStyle()
+{
+    using as_api_dumper::Alignment;
+    using runtime::ParseClangFormat;
+
+    const as_api_dumper::DumpOptions defaults;
+    constexpr std::string_view defaultCases[] = {
+        "",
+        "UnknownKey: Always\nBasedOnStyle: Google",
+        "BreakBeforeBraces: Attach#note",
+        "BreakBeforeBraces: 'Attach'#note",
+        "BreakBeforeBraces: \"Attach # note\"",
+        "Language: Java\nUseTab: Always",
+        "IndentWidth: -1\nTabWidth: 2x\nBreakBeforeBraces: GNU\n"
+        "MaxEmptyLinesToKeep: invalid\nReferenceAlignment: unknown\n"
+        "PointerAlignment: unknown",
+    };
+    for (const auto text : defaultCases)
+    {
+        const auto style = ParseClangFormat(text);
+        CHECK(style.useTab == defaults.useTab);
+        CHECK(style.indentWidth == defaults.indentWidth);
+        CHECK(style.braceOnNewLine == defaults.braceOnNewLine);
+        CHECK(style.trailingBlankLine == defaults.trailingBlankLine);
+        CHECK(style.referenceAlignment == defaults.referenceAlignment);
+        CHECK(style.pointerAlignment == defaults.pointerAlignment);
+    }
+
+    const auto quoted = ParseClangFormat("# UseTab: Never\r\n"
+                                         " UseTab : 'ForIndentation'  # one tab per level\r\n"
+                                         " \"IndentWidth\": \"2\"\r\n"
+                                         " BreakBeforeBraces: 'Attach' # comment\r\n"
+                                         " MaxEmptyLinesToKeep: 0");
+    CHECK(quoted.useTab);
+    CHECK(quoted.indentWidth == 2);
+    CHECK(!quoted.braceOnNewLine);
+    CHECK(!quoted.trailingBlankLine);
+    CHECK(!ParseClangFormat("UseTab: Always\nUseTab: Never").useTab);
+    CHECK(ParseClangFormat("UseTab: Unrecognized").useTab);
+    CHECK(ParseClangFormat("IndentWidth: 2\nTabWidth: 8").indentWidth == 2);
+    CHECK(ParseClangFormat("TabWidth: 8").indentWidth == 8);
+    CHECK(ParseClangFormat("TabWidth: 8\nIndentWidth: invalid").indentWidth == 8);
+    CHECK(ParseClangFormat("BreakBeforeBraces: Attach\nBreakBeforeBraces: Allman").braceOnNewLine);
+    CHECK(ParseClangFormat("MaxEmptyLinesToKeep: 0\nMaxEmptyLinesToKeep: 2").trailingBlankLine);
+
+    const auto leftRight = ParseClangFormat("ReferenceAlignment: Left\nPointerAlignment: Right");
+    CHECK(leftRight.referenceAlignment == Alignment::Left);
+    CHECK(leftRight.pointerAlignment == Alignment::Right);
+    const auto rightLeft = ParseClangFormat("ReferenceAlignment: Right\nPointerAlignment: Left");
+    CHECK(rightLeft.referenceAlignment == Alignment::Right);
+    CHECK(rightLeft.pointerAlignment == Alignment::Left);
+    CHECK(ParseClangFormat("ReferenceAlignment: Middle").referenceAlignment == Alignment::Middle);
+    const auto followsPointer = ParseClangFormat("ReferenceAlignment: Pointer\nPointerAlignment: Middle");
+    CHECK(followsPointer.referenceAlignment == Alignment::Middle);
+    CHECK(followsPointer.pointerAlignment == Alignment::Middle);
+    CHECK(ParseClangFormat("ReferenceAlignment: Pointer").referenceAlignment == defaults.pointerAlignment);
+
+    const auto angelScript = ParseClangFormat("\xEF\xBB\xBF---\r\n"
+                                              "IndentWidth: 2\r\n"
+                                              "ReferenceAlignment: Pointer\r\n"
+                                              "--- # start of the AngelScript section\r\n"
+                                              "PointerAlignment: Middle\r\n"
+                                              "Language: 'AngelScript'\r\n"
+                                              "---\r\n"
+                                              "Language: Cpp\r\n"
+                                              "IndentWidth: 4\r\n"
+                                              "UseTab: Always\r\n"
+                                              "---\r\n"
+                                              "Language: JavaScript\r\n"
+                                              "IndentWidth: 8");
+    CHECK(angelScript.indentWidth == 2);
+    CHECK(angelScript.referenceAlignment == Alignment::Middle);
+    CHECK(angelScript.useTab == defaults.useTab);
+
+    const auto cpp = ParseClangFormat("BreakBeforeBraces: Attach\n"
+                                      "---\nLanguage: Cpp\nIndentWidth: 2\n"
+                                      "---\nLanguage: JavaScript\nIndentWidth: 8");
+    CHECK(cpp.indentWidth == 2);
+    CHECK(!cpp.braceOnNewLine);
+
+    const auto rawStrings = ParseClangFormat("---\n"
+                                             "RawStringFormats:\n"
+                                             "  - Delimiters: [cpp]\n"
+                                             "    Language: Cpp\n"
+                                             "BreakBeforeBraces: Attach\n"
+                                             "---\n"
+                                             "  Language: Cpp\n"
+                                             "  IndentWidth: 2\n"
+                                             "  RawStringFormats:\n"
+                                             "    - Delimiters: [pb]\n"
+                                             "      Language: TextProto\n");
+    CHECK(rawStrings.indentWidth == 2);
+    CHECK(!rawStrings.braceOnNewLine);
+
+    const auto global = ParseClangFormat("IndentWidth: 3\n"
+                                         "---\nLanguage: Java\nIndentWidth: 5\n"
+                                         "---\nBreakBeforeBraces: Attach");
+    CHECK(global.indentWidth == 3);
+    CHECK(!global.braceOnNewLine);
+}
+#endif
 
 static void TestJitPolicy()
 {
@@ -329,6 +469,10 @@ int main()
     TestScriptArguments();
     TestOptions();
     TestSubcommands();
+    TestDumpFormatArguments();
+#ifdef ANGELSCRIPT_CLI_HAS_DUMP_PREDEFINED
+    TestClangFormatStyle();
+#endif
     TestJitPolicy();
     TestSha256();
     TestJson();

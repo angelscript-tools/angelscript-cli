@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-28
+
+### Added
+
+- `--dump-predefined --format[=<path>]` lays out the generated `.as.predefined` stub using the nearest `.clang-format` or a style file supplied on the command line.
+
+### Changed
+
+- Updated `angelscript-api-dumper` to `v0.2.0` for configurable stub layout.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-cli/compare/v1.5.0...v1.6.0
+
 ## [1.5.0] - 2026-11-28
 
 ### Changed
@@ -143,6 +155,6 @@ First release.
 - `CONTRIBUTING.md` with a Spanish version, a Support section and a list of related projects in the READMEs. The Spanish README, the third-party notices and the roadmap live in `docs/`.
 - `angelscript --dump-predefined` prints every type and function a script sees as an `.as.predefined` stub, for the engine the binary was built with (2.39.0 or later).
 
-[Unreleased]: https://github.com/angelscript-tools/angelscript-cli/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/angelscript-tools/angelscript-cli/compare/v1.6.0...HEAD
 [1.1.0]: https://github.com/angelscript-tools/angelscript-cli/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/angelscript-tools/angelscript-cli/releases/tag/v1.0.0
