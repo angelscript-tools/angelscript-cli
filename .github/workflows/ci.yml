@@ -4,7 +4,7 @@ name: CI
 # touches documentation or images builds nothing. A newer run of the same branch cancels the older one.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths-ignore:
       - '**.md'
       - 'docs/**'

@@ -50,7 +50,12 @@ The install is atomic. The addon is unpacked beside its destination, checked (`a
 A script cannot pass `--addon` when an editor starts it (VS Code's F5 sends only the script). Put an `as.json` next to the script, or in any folder above it:
 
 ```json
-{ "addons": ["raylib", "tools/my-addon"] }
+{
+  "addons": [
+    "raylib",
+    "tools/my-addon"
+  ]
+}
 ```
 
 The nearest `as.json` is read, a relative path is relative to that file, and the addons load before the ones given with `--addon`. `--no-project` ignores the file. Other keys are ignored: the file is the manifest that the package manager of [ROADMAP.md](ROADMAP.md) will extend.
@@ -96,6 +101,17 @@ The ABI number changes only when `addon.h` changes incompatibly; the CLI then na
 
 So that `asc addon install user/repo` works, the repository follows three conventions ([angelscript-raylib](https://github.com/Gaftherman/angelscript-raylib) is the model):
 
-- **`addon.json`** in the addon folder: `{ "name": "raylib", "version": "0.1.0", "abi": 1, "angelscript": "2.39.0", "description": "…" }`. `name` is the folder and library name; `angelscript` is the release the addon was built for.
+- **`addon.json`** in the addon folder. `name` is the folder and library name; `angelscript` is the release the addon was built for.
+
+  ```json
+  {
+    "name": "raylib",
+    "version": "0.1.0",
+    "abi": 1,
+    "angelscript": "2.39.0",
+    "description": "…"
+  }
+  ```
+
 - **A folder `<name>/`** with `addon.json`, the library (`<name>.dll`, `lib<name>.so` or `lib<name>.dylib`) and the stub `<name>.as.predefined`. A release asset is that folder in a `.tar.gz`, named `<repo>-as<AngelScript version>-<system>-<arch>.tar.gz` (no version of the addon in the name, so `releases/latest/download/` works), with a `<asset>.sha256` file next to it.
 - **For `--build`**, a `CMakeLists.txt` that leaves that same folder in `build/addon/<name>/`.

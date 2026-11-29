@@ -70,6 +70,16 @@ english.JitAvailable=JIT available
 english.AddonsAll=all add-ons
 english.AddonsMissing=without
 english.UseJit=Use the JIT compiler (experimental, 64-bit)
+english.PreviousTitle=Previous installations
+english.PreviousSubtitle=Remove older AngelScript copies so that only one remains
+english.PreviousHint=These copies would hide or duplicate this install. The checked ones are removed before installing.
+english.PreviousListed=installed program
+english.PreviousInPath=folder in PATH
+spanish.PreviousTitle=Instalaciones anteriores
+spanish.PreviousSubtitle=Quita las copias antiguas de AngelScript para que quede una sola
+spanish.PreviousHint=Estas copias taparían o duplicarían esta instalación. Las marcadas se quitan antes de instalar.
+spanish.PreviousListed=programa instalado
+spanish.PreviousInPath=carpeta en el PATH
 spanish.MainComponent=Línea de comandos de AngelScript (angelscript, asc)
 spanish.EnginesGroup=Versión de AngelScript (elige una)
 spanish.Current=actual
@@ -238,8 +248,165 @@ begin
   RegWriteExpandStringValue(EnvironmentRoot(), EnvironmentSubkey(), 'Path', Kept);
 end;
 
+var
+  PreviousPage: TWizardPage;
+  PreviousList: TNewCheckListBox;
+  PreviousDirs: TStringList;
+
+function SameDirectory(First, Second: String): Boolean;
+begin
+  Result := CompareText(RemoveBackslashUnlessRoot(First), RemoveBackslashUnlessRoot(Second)) = 0;
+end;
+
+function IsPreviousListed(Directory: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to PreviousDirs.Count - 1 do
+    if SameDirectory(PreviousDirs[I], Directory) then
+    begin
+      Result := True;
+      exit;
+    end;
+end;
+
+procedure AddPrevious(Directory, Version, Kind: String);
+var
+  Caption: String;
+begin
+  if (Directory = '') or SameDirectory(Directory, WizardDirValue) or IsPreviousListed(Directory) then
+    exit;
+  Caption := 'AngelScript';
+  if Version <> '' then
+    Caption := Caption + ' ' + Version;
+  PreviousList.AddCheckBox(Caption, RemoveBackslashUnlessRoot(Directory) + '  (' + Kind + ')', 0, True, True, False, False, nil);
+  PreviousDirs.Add(Directory);
+end;
+
+{ Setup entries of this program, current or from an older setup, other than the folder being installed to. }
+procedure ScanUninstallKeys(Root: Integer);
+var
+  Base, Key, Directory, Version: String;
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  Base := 'Software\Microsoft\Windows\CurrentVersion\Uninstall';
+  if not RegGetSubkeyNames(Root, Base, Names) then
+    exit;
+  for I := 0 to GetArrayLength(Names) - 1 do
+    if (CompareText(Names[I], 'angelscript-cli') = 0) or (CompareText(Names[I], '{7F3C9A52-6B1E-4D8A-9C0F-2A5E4B7D1C38}_is1') = 0) then
+    begin
+      Key := Base + '\' + Names[I];
+      if RegQueryStringValue(Root, Key, 'InstallLocation', Directory) then
+      begin
+        Version := '';
+        RegQueryStringValue(Root, Key, 'DisplayVersion', Version);
+        AddPrevious(Directory, Version, CustomMessage('PreviousListed'));
+      end;
+    end;
+end;
+
+{ Folders in a PATH value that hold an angelscript executable but belong to no setup entry. }
+procedure ScanPath(Root: Integer; Subkey: String);
+var
+  Value, Entry: String;
+  Separator: Integer;
+begin
+  if not RegQueryStringValue(Root, Subkey, 'Path', Value) then
+    exit;
+  while Value <> '' do
+  begin
+    Separator := Pos(';', Value);
+    if Separator = 0 then
+    begin
+      Entry := Value;
+      Value := '';
+    end
+    else
+    begin
+      Entry := Copy(Value, 1, Separator - 1);
+      Value := Copy(Value, Separator + 1, Length(Value));
+    end;
+    if (Entry <> '') and (Pos('%', Entry) = 0) then
+      if FileExists(AddBackslash(Entry) + 'asc.exe') or FileExists(AddBackslash(Entry) + 'angelscript.exe') then
+        AddPrevious(Entry, '', CustomMessage('PreviousInPath'));
+  end;
+end;
+
+procedure RefreshPrevious;
+begin
+  PreviousList.Items.Clear;
+  PreviousDirs.Clear;
+  ScanUninstallKeys(HKEY_CURRENT_USER);
+  ScanUninstallKeys(HKEY_LOCAL_MACHINE);
+  ScanPath(HKEY_CURRENT_USER, 'Environment');
+  ScanPath(HKEY_LOCAL_MACHINE, 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment');
+end;
+
+procedure InitializeWizard;
+var
+  Hint: TNewStaticText;
+begin
+  PreviousDirs := TStringList.Create;
+  PreviousPage := CreateCustomPage(wpSelectTasks, CustomMessage('PreviousTitle'), CustomMessage('PreviousSubtitle'));
+  Hint := TNewStaticText.Create(PreviousPage);
+  Hint.Parent := PreviousPage.Surface;
+  Hint.Caption := CustomMessage('PreviousHint');
+  Hint.AutoSize := False;
+  Hint.WordWrap := True;
+  Hint.Width := PreviousPage.SurfaceWidth;
+  Hint.Height := ScaleY(32);
+  PreviousList := TNewCheckListBox.Create(PreviousPage);
+  PreviousList.Parent := PreviousPage.Surface;
+  PreviousList.Top := Hint.Height + ScaleY(8);
+  PreviousList.Width := PreviousPage.SurfaceWidth;
+  PreviousList.Height := PreviousPage.SurfaceHeight - PreviousList.Top;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if PageID = PreviousPage.ID then
+  begin
+    RefreshPrevious;
+    Result := PreviousList.Items.Count = 0;
+  end;
+end;
+
+{ Runs the copy's own remover in place, so that the wait covers the whole removal, then drops what it leaves behind. }
+procedure RemovePrevious(Directory: String);
+var
+  Setup, Remover: String;
+  Code: Integer;
+begin
+  Setup := AddBackslash(Directory) + 'unins000.exe';
+  Remover := AddBackslash(Directory) + 'uninstall.ps1';
+  if FileExists(Setup) then
+  begin
+    Exec(Setup, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART _?=' + RemoveBackslashUnlessRoot(Directory), '', SW_HIDE, ewWaitUntilTerminated, Code);
+    DeleteFile(Setup);
+    DeleteFile(AddBackslash(Directory) + 'unins000.dat');
+    RemoveDir(Directory);
+  end
+  else if FileExists(Remover) then
+    Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + Remover + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  RemoveFromPath(RemoveBackslashUnlessRoot(Directory));
+end;
+
+procedure RemoveCheckedPrevious;
+var
+  I: Integer;
+begin
+  for I := 0 to PreviousList.Items.Count - 1 do
+    if PreviousList.Checked[I] then
+      RemovePrevious(PreviousDirs[I]);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then
+    RemoveCheckedPrevious;
   if (CurStep = ssPostInstall) and WizardIsTaskSelected('addtopath') then
     AddToPath(ExpandConstant('{app}'));
 end;

@@ -33,13 +33,17 @@ Incluido: cadenas y utilidades de cadenas, arrays, diccionarios, matemáticas, a
 ## VS Code
 
 1. Instala la [extensión de AngelScript](https://marketplace.visualstudio.com/items?itemName=Gaftherman.angelscript-gaftherman) y abre un archivo `.as`.
-2. Añade esto a `configurations` en `.vscode/launch.json`:
+2. Pulsa F5. Sin `launch.json`, la extensión ejecuta el archivo abierto. Busca `angelscript`, `asc` o `angelscript-cli` en el PATH. Define `angelscript.runner.path` para usar otro ejecutable.
+3. Para dejar la configuración en el proyecto, añade esto a `configurations` en `.vscode/launch.json`:
 
 ```json
-{ "type": "angelscript", "request": "launch", "name": "Run script", "program": "${file}" }
+{
+  "type": "angelscript",
+  "request": "launch",
+  "name": "Run script",
+  "program": "${file}"
+}
 ```
-
-3. Pulsa F5. La extensión busca `angelscript`, `asc` o `angelscript-cli` en el PATH. Define `angelscript.runner.path` para usar otro ejecutable.
 
 ### Soporte en el editor
 
@@ -74,7 +78,14 @@ DAP listening on 127.0.0.1:9002
 Añade esto a `configurations` en `.vscode/launch.json`, pon un punto de interrupción y pulsa F5:
 
 ```json
-{ "type": "angelscript", "request": "attach", "name": "Attach to asc", "host": "127.0.0.1", "port": 9002, "protocol": "dap" }
+{
+  "type": "angelscript",
+  "request": "attach",
+  "name": "Attach to asc",
+  "host": "127.0.0.1",
+  "port": 9002,
+  "protocol": "dap"
+}
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/angelscript-tools/angelscript-dap/main/docs/images/debugger-cli.gif" alt="VS Code conectado a un script que asc ejecuta en el Símbolo del sistema, avanzando paso a paso por addBonus" width="720"></p>

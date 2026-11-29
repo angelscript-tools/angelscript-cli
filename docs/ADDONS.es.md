@@ -50,7 +50,12 @@ La instalación es atómica. El addon se descomprime junto a su destino, se comp
 Un script no puede pasar `--addon` cuando lo inicia un editor (el F5 de VS Code envía solo el script). Pon un `as.json` junto al script, o en cualquier carpeta superior:
 
 ```json
-{ "addons": ["raylib", "tools/mi-addon"] }
+{
+  "addons": [
+    "raylib",
+    "tools/mi-addon"
+  ]
+}
 ```
 
 Se lee el `as.json` más cercano, una ruta relativa lo es respecto a ese archivo, y sus addons se cargan antes que los dados con `--addon`. `--no-project` ignora el archivo. Las demás claves se ignoran: el archivo es el manifiesto que ampliará el gestor de paquetes de [ROADMAP.md](ROADMAP.md).
@@ -96,6 +101,17 @@ El número de ABI cambia solo cuando `addon.h` cambia de forma incompatible; el 
 
 Para que `asc addon install usuario/repo` funcione, el repositorio sigue tres convenciones ([angelscript-raylib](https://github.com/Gaftherman/angelscript-raylib) es el modelo):
 
-- **`addon.json`** en la carpeta del addon: `{ "name": "raylib", "version": "0.1.0", "abi": 1, "angelscript": "2.39.0", "description": "…" }`. `name` es el de la carpeta y la biblioteca; `angelscript` es la versión para la que se compiló el addon.
+- **`addon.json`** en la carpeta del addon. `name` es el de la carpeta y la biblioteca; `angelscript` es la versión para la que se compiló el addon.
+
+  ```json
+  {
+    "name": "raylib",
+    "version": "0.1.0",
+    "abi": 1,
+    "angelscript": "2.39.0",
+    "description": "…"
+  }
+  ```
+
 - **Una carpeta `<nombre>/`** con `addon.json`, la biblioteca (`<nombre>.dll`, `lib<nombre>.so` o `lib<nombre>.dylib`) y el stub `<nombre>.as.predefined`. Un archivo de release es esa carpeta en un `.tar.gz`, llamado `<repo>-as<versión de AngelScript>-<sistema>-<arq>.tar.gz` (sin la versión del addon en el nombre, para que `releases/latest/download/` funcione), con un archivo `<archivo>.sha256` al lado.
 - **Para `--build`**, un `CMakeLists.txt` que deje esa misma carpeta en `build/addon/<nombre>/`.

@@ -5,7 +5,7 @@ name: JIT
 # default one, and the engine-builds workflow attaches the JIT builds to a release.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - CMakeLists.txt
       - src/runtime/**

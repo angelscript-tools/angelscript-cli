@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- The Windows setup has a "Previous installations" page: it lists earlier setups of this program and any folder in `PATH` with an `asc.exe` or `angelscript.exe`, and removes the ones left checked before installing, so no older copy hides the new one.
+- `install.ps1` registers the install under Settings > Apps with an `uninstall.ps1` in the install folder, warns when another copy in `PATH` would hide the new one, and removes those copies with `-RemoveOthers` or `ANGELSCRIPT_CLI_REMOVE_OTHERS=1`.
+
+### Changed
+
+- `--help` groups the options into Run options, Ahead-of-time, Debugging, API stub and General, with the descriptions in one column. A usage error prints the message and a pointer to `--help`; running with no arguments prints the whole help.
+- CI also runs on pushes to `develop`.
+- The READMEs show the install commands and the `launch.json`, `as.json` and `addon.json` examples as separate indented code blocks.
+
 ## [1.6.0] - 2026-11-28
 
 ### Added

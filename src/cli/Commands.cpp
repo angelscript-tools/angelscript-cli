@@ -51,26 +51,37 @@ static constexpr std::array Commands = {
 
 static void PrintUsage(std::ostream& output)
 {
-    output << "Usage: angelscript [run | check] [options] <script.as> [args...]\n"
-              "       angelscript --dump-predefined [--addon <name|path>] [--only-addons] [--format[=<path>]]\n"
-              "  --dap-port <port>  Start a DAP session on a port from 1 to 65535\n"
-              "  --dap-host <host>  Set the DAP listen host (default 127.0.0.1)\n"
-              "  --check            Compile the script only\n"
-              "  --no-jit           Use the interpreter\n"
-              "  --aot-export BASE  Write BASE.c and BASE.externs for ahead-of-time compilation, then exit\n"
-              "  --aot BASE         Load the library built from that export (BASE.dll, BASE.so or BASE.dylib)\n"
-              "  --addon <name|path> Load a native addon (repeatable): a name found in the addons folders,\n"
-              "                     or the path of an addon folder or library\n"
-              "  --no-project       Ignore the addons listed in the nearest as.json\n"
-              "  --version          Print the runtime version\n"
-              "  --dump-predefined  Print the API every script sees as an .as.predefined stub\n"
-              "                     (with --addon, the API of those addons too; --only-addons prints only theirs)\n"
-              "  --format[=<path>]   Format --dump-predefined using a .clang-format file\n"
-              "                     Bare --format searches the current directory and its parents.\n"
-              "                     Use --format=<path> to specify a style file or directory.\n"
-              "  --help             Print this help\n"
+    output << "Usage:\n"
+              "  angelscript [run | check] [options] <script.as> [args...]\n"
+              "  angelscript --dump-predefined [--addon <name|path>] [--only-addons] [--format[=<path>]]\n"
+              "  angelscript addon show | install | remove\n"
               "\n"
-              "Manage addons with: angelscript addon show | install | remove   (`plugin` works the same)\n";
+              "Run options:\n"
+              "  --check                 Compile the script only\n"
+              "  --no-jit                Use the interpreter\n"
+              "  --addon <name|path>     Load a native addon (repeatable): a name found in the addons folders,\n"
+              "                          or the path of an addon folder or library\n"
+              "  --no-project            Ignore the addons listed in the nearest as.json\n"
+              "\n"
+              "Ahead-of-time:\n"
+              "  --aot-export BASE       Write BASE.c and BASE.externs for ahead-of-time compilation, then exit\n"
+              "  --aot BASE              Load the library built from that export (BASE.dll, BASE.so or BASE.dylib)\n"
+              "\n"
+              "Debugging:\n"
+              "  --dap-port <port>       Start a DAP session on a port from 1 to 65535\n"
+              "  --dap-host <host>       Set the DAP listen host (default 127.0.0.1)\n"
+              "\n"
+              "API stub:\n"
+              "  --dump-predefined       Print the API every script sees as an .as.predefined stub\n"
+              "  --only-addons           With --addon, print only what the addons registered\n"
+              "  --format[=<path>]       Lay out the stub with a .clang-format file. Bare --format searches the\n"
+              "                          current directory and its parents; --format=<path> names a style file or folder\n"
+              "\n"
+              "General:\n"
+              "  --version               Print the runtime version\n"
+              "  --help                  Print this help\n"
+              "\n"
+              "`plugin` works as a synonym for `addon`.\n";
 }
 
 static void PrintVersion()
@@ -148,8 +159,15 @@ int Run(std::span<const std::string_view> args)
     case Action::DumpPredefined:
         return DumpPredefined(parsed.options);
     case Action::Error:
-        std::cerr << parsed.error << '\n';
-        PrintUsage(std::cerr);
+        std::cerr << parsed.error << "\n\n";
+        if (args.empty())
+        {
+            PrintUsage(std::cerr);
+        }
+        else
+        {
+            std::cerr << "Run 'angelscript --help' to see all options.\n";
+        }
         return 2;
     case Action::Command:
         return parsed.command->handler(parsed.options);

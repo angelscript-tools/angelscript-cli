@@ -33,13 +33,17 @@ Built in: strings and string utilities, arrays, dictionaries, math, files, files
 ## VS Code
 
 1. Install the [AngelScript extension](https://marketplace.visualstudio.com/items?itemName=Gaftherman.angelscript-gaftherman) and open a `.as` file.
-2. Add this to `configurations` in `.vscode/launch.json`:
+2. Press F5. With no `launch.json`, the extension runs the open file. It finds `angelscript`, `asc` or `angelscript-cli` on PATH. Set `angelscript.runner.path` to use another executable.
+3. To keep the configuration in the project, add this to `configurations` in `.vscode/launch.json`:
 
 ```json
-{ "type": "angelscript", "request": "launch", "name": "Run script", "program": "${file}" }
+{
+  "type": "angelscript",
+  "request": "launch",
+  "name": "Run script",
+  "program": "${file}"
+}
 ```
-
-3. Press F5. The extension finds `angelscript`, `asc` or `angelscript-cli` on PATH. Set `angelscript.runner.path` to use another executable.
 
 ### Editor support
 
@@ -74,7 +78,14 @@ DAP listening on 127.0.0.1:9002
 Add this to `configurations` in `.vscode/launch.json`, set a breakpoint and press F5:
 
 ```json
-{ "type": "angelscript", "request": "attach", "name": "Attach to asc", "host": "127.0.0.1", "port": 9002, "protocol": "dap" }
+{
+  "type": "angelscript",
+  "request": "attach",
+  "name": "Attach to asc",
+  "host": "127.0.0.1",
+  "port": 9002,
+  "protocol": "dap"
+}
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/angelscript-tools/angelscript-dap/main/docs/images/debugger-cli.gif" alt="VS Code attached to a script that asc runs in Command Prompt, stepping through addBonus" width="720"></p>

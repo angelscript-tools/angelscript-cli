@@ -7,7 +7,8 @@ param(
     [string]$InstallDir = $env:ANGELSCRIPT_CLI_INSTALL_DIR,
     [ValidateSet('', 'x64', 'x86')][string]$TargetArch = $env:ANGELSCRIPT_CLI_ARCH,
     [switch]$NoPath,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [switch]$RemoveOthers = [bool]$env:ANGELSCRIPT_CLI_REMOVE_OTHERS
 )
 
 # Keep preferences and helper functions local when the script is piped to iex.
@@ -101,6 +102,81 @@ public static extern System.IntPtr SendMessageTimeout(
         $output
     }
 
+    function Get-UninstallKeyName {
+        $override = $env:ANGELSCRIPT_CLI_TEST_PATH_KEY
+        if ($override) { return $override.Substring(6) + '\Uninstall\angelscript-cli' }
+        'Software\Microsoft\Windows\CurrentVersion\Uninstall\angelscript-cli'
+    }
+
+    # Lists the Settings > Apps entry and writes the script that removes this install, so that a later setup or
+    # this script with -RemoveOthers can find it and take it away.
+    function Register-Uninstall([string]$Directory, [string]$VersionText) {
+        $remover = @'
+$ErrorActionPreference = 'Stop'
+$dir = $PSScriptRoot
+$env = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+if ($env) {
+    try {
+        $current = $env.GetValue('Path', $null, 'DoNotExpandEnvironmentNames')
+        if ($current) {
+            $kept = @($current.Split(';') | Where-Object {
+                $_ -and ([Environment]::ExpandEnvironmentVariables($_.Trim().Trim('"')).Replace('/', '\').TrimEnd('\') -ne $dir.TrimEnd('\'))
+            })
+            $env.SetValue('Path', ($kept -join ';'), $env.GetValueKind('Path'))
+        }
+    } finally { $env.Dispose() }
+}
+[Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree('Software\Microsoft\Windows\CurrentVersion\Uninstall\angelscript-cli', $false)
+foreach ($name in 'asc.exe', 'angelscript.exe', 'angelscript-cli.exe', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md') {
+    Remove-Item -LiteralPath (Join-Path $dir $name) -Force -ErrorAction SilentlyContinue
+}
+Start-Process -WindowStyle Hidden -FilePath cmd.exe -ArgumentList '/c', "ping -n 3 127.0.0.1 >nul & rmdir /s /q `"$dir`""
+'@
+        $scriptPath = Join-Path $Directory 'uninstall.ps1'
+        Set-Content -LiteralPath $scriptPath -Value $remover -Encoding UTF8
+        $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey((Get-UninstallKeyName))
+        try {
+            $command = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $scriptPath + '"'
+            $key.SetValue('DisplayName', "AngelScript $VersionText")
+            $key.SetValue('DisplayVersion', $VersionText)
+            $key.SetValue('Publisher', 'angelscript-tools')
+            $key.SetValue('InstallLocation', $Directory)
+            $key.SetValue('UninstallString', $command)
+            $key.SetValue('QuietUninstallString', $command)
+            $key.SetValue('NoModify', 1, [Microsoft.Win32.RegistryValueKind]::DWord)
+            $key.SetValue('NoRepair', 1, [Microsoft.Win32.RegistryValueKind]::DWord)
+        } finally {
+            $key.Dispose()
+        }
+    }
+
+    # Folders in the user and process PATH, other than $Directory, that hold an angelscript executable.
+    function Get-OtherInstalls([string]$Directory) {
+        $here = Get-ComparablePath $Directory
+        if ($env:ANGELSCRIPT_CLI_TEST_PATH_KEY) {
+            # A test run looks only at its isolated registry key, never at the machine's real installs.
+            $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($env:ANGELSCRIPT_CLI_TEST_PATH_KEY.Substring(6))
+            $searched = if ($key) { try { [string]$key.GetValue('Path', '') } finally { $key.Dispose() } } else { '' }
+        } else {
+            $searched = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+        }
+        @($searched.Split(';') | Where-Object { $_ } | ForEach-Object { Get-ComparablePath $_ } |
+            Where-Object { $_ -ne $here } | Select-Object -Unique |
+            Where-Object { (Test-Path -LiteralPath (Join-Path $_ 'asc.exe')) -or (Test-Path -LiteralPath (Join-Path $_ 'angelscript.exe')) })
+    }
+
+    # Runs the other copy's own uninstaller (Inno Setup or this script's). A copy with neither only loses its PATH entry.
+    function Remove-OtherInstall([string]$Directory) {
+        $setup = Join-Path $Directory 'unins000.exe'
+        $remover = Join-Path $Directory 'uninstall.ps1'
+        if (Test-Path -LiteralPath $setup) {
+            Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+        } elseif (Test-Path -LiteralPath $remover) {
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $remover
+        }
+        Update-UserPath $Directory $true
+    }
+
     if ($Engine -and $Engine -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
         throw 'The engine must be an AngelScript version such as 2.35.1.'
     }
@@ -114,6 +190,7 @@ public static extern System.IntPtr SendMessageTimeout(
 
     $packageFiles = @('angelscript.exe', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md')
     $aliasFiles = @('asc.exe', 'angelscript-cli.exe')
+    $generatedFiles = @('uninstall.ps1')
     $existing = Get-Item -LiteralPath $InstallDir -Force -ErrorAction SilentlyContinue
     if ($existing) {
         if (-not $existing.PSIsContainer -or ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
@@ -122,13 +199,14 @@ public static extern System.IntPtr SendMessageTimeout(
         $contents = @(Get-ChildItem -LiteralPath $InstallDir -Force)
         $unknown = @($contents | Where-Object {
             # `addons` is the user's folder of native addons: it is not ours to refuse, and an upgrade keeps it.
-            ($_.PSIsContainer -and $_.Name -cne 'addons') -or (-not $_.PSIsContainer -and $_.Name -cnotin $packageFiles -and $_.Name -cnotin $aliasFiles) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+            ($_.PSIsContainer -and $_.Name -cne 'addons') -or (-not $_.PSIsContainer -and $_.Name -cnotin $packageFiles -and $_.Name -cnotin $aliasFiles -and $_.Name -cnotin $generatedFiles) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
         })
         if ($unknown.Count) { throw "The install directory contains files owned by something else: $InstallDir" }
     }
     if ($Uninstall) {
         if ($existing) { Remove-Item -LiteralPath $InstallDir -Recurse -Force }
         if (-not $NoPath) { Update-UserPath $InstallDir $true }
+        [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree((Get-UninstallKeyName), $false)
         Write-Output 'Uninstalled angelscript. Open a new terminal to pick up the PATH change.'
         return
     }
@@ -236,7 +314,20 @@ public static extern System.IntPtr SendMessageTimeout(
             Copy-Item -LiteralPath (Join-Path $InstallDir 'angelscript.exe') -Destination (Join-Path $InstallDir $alias)
         }
         if (-not $NoPath) { Update-UserPath $InstallDir $false }
-        Get-InstalledVersion $InstallDir
+        $installed = Get-InstalledVersion $InstallDir
+        Register-Uninstall $InstallDir ($installed -replace '^angelscript ([0-9.]+).*$', '$1')
+        if (-not $NoPath) {
+            # An older copy elsewhere in PATH (for example from a previous setup) can hide this one.
+            foreach ($dir in (Get-OtherInstalls $InstallDir)) {
+                if ($RemoveOthers) {
+                    Remove-OtherInstall $dir
+                    Write-Output "Removed another AngelScript copy: $dir"
+                    continue
+                }
+                Write-Warning "Another AngelScript copy is in PATH: $dir. It can take precedence over this install."
+                Write-Warning 'Run the script again with -RemoveOthers (or set ANGELSCRIPT_CLI_REMOVE_OTHERS=1 before piping it to iex) to remove it.'
+            }
+        }
         Write-Output 'Open a new terminal to pick up the PATH change.'
     } finally {
         if ($keepBackup) {

@@ -13,7 +13,20 @@ Run, check and debug standalone AngelScript scripts from the terminal, the way y
 | Windows | Download `angelscript-cli-<version>-windows-x64-setup.exe` from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) and run it. |
 | macOS | Download `angelscript-cli-<version>-macos-arm64.pkg` (Apple silicon) or `-macos-x64.pkg` (Intel) from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest) and open it. |
 | Linux (Debian, Ubuntu) | Download `angelscript-cli-<version>-linux-x64.deb` from [Releases](https://github.com/angelscript-tools/angelscript-cli/releases/latest), then run `sudo apt install ./angelscript-cli-<version>-linux-x64.deb` in that folder. |
-| Any, no administrator | PowerShell on Windows: `irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 \| iex`. Shell on Linux and macOS: `curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh \| sh` |
+
+Without administrator rights, run one of these. The script replaces an earlier install in the same folder and warns when another copy elsewhere in `PATH` would hide it. Set `ANGELSCRIPT_CLI_REMOVE_OTHERS=1` first to remove those copies too. The Windows setup lists earlier installs on its own page and removes the ones you leave checked.
+
+PowerShell on Windows:
+
+```powershell
+irm https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.ps1 | iex
+```
+
+Shell on Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/angelscript-tools/angelscript-cli/main/scripts/install.sh | sh
+```
 
 Open a new terminal and run `asc --version`. The setup steps, the other architectures and the installer options are in [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -39,8 +52,19 @@ Every script lives in [`examples/`](examples). `asc --check script.as` compiles 
 ## Use with VS Code
 
 1. Install the [AngelScript extension](https://marketplace.visualstudio.com/items?itemName=Gaftherman.angelscript-gaftherman) and open a `.as` file.
-2. Add `{ "type": "angelscript", "request": "launch", "name": "Run script", "program": "${file}" }` to `configurations` in `.vscode/launch.json`.
-3. Press F5. To debug, run `asc --dap-port 9002 script.as` and attach.
+2. Press F5. With no `launch.json`, the extension runs the open file with `asc`.
+3. To debug, run `asc --dap-port 9002 script.as` and attach.
+
+To set the run up yourself, add this to `configurations` in `.vscode/launch.json`:
+
+```json
+{
+  "type": "angelscript",
+  "request": "launch",
+  "name": "Run script",
+  "program": "${file}"
+}
+```
 
 <p align="center"><img src="docs/images/vscode-run.gif" alt="Typing asc files.as in the VS Code terminal" width="720"></p>
 

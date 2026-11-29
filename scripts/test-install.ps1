@@ -110,6 +110,37 @@ try {
         if (Test-Path -LiteralPath $install) { throw 'Install directory still exists after uninstall.' }
         Assert-Path $original
     }
+    # The install is listed in the uninstall key with its remover, and -Uninstall deletes the entry.
+    $uninstallName = "$keyName\Uninstall\angelscript-cli"
+    & $installer -Archive $archiveFile -Checksums $checksumFile -InstallDir $install
+    $entry = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($uninstallName)
+    if (-not $entry) { throw 'The install did not write its uninstall entry.' }
+    try {
+        if ($entry.GetValue('InstallLocation') -cne $install -or $entry.GetValue('DisplayVersion') -cne $expectedVersion) {
+            throw 'The uninstall entry does not describe the install.'
+        }
+    } finally {
+        $entry.Dispose()
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $install 'uninstall.ps1'))) { throw 'The install did not write uninstall.ps1.' }
+
+    # -RemoveOthers takes another copy found in PATH out of the user's PATH.
+    $other = Join-Path $root 'other copy'
+    [void][IO.Directory]::CreateDirectory($other)
+    Copy-Item -LiteralPath $exe -Destination (Join-Path $other 'asc.exe')
+    $reg.SetValue('Path', "$original;$other", $kind)
+    $savedPath = $env:Path
+    $env:Path = "$other;$savedPath"
+    try {
+        & $installer -Archive $archiveFile -Checksums $checksumFile -InstallDir $install -RemoveOthers
+    } finally {
+        $env:Path = $savedPath
+    }
+    Assert-Path "$original;$install"
+
+    & $installer -Uninstall -InstallDir $install
+    if ([Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($uninstallName)) { throw 'The uninstall entry survived -Uninstall.' }
+    Assert-Path $original
     Write-Output 'Offline Windows installer test passed.'
 } finally {
     $env:ANGELSCRIPT_CLI_TEST_PATH_KEY = $savedOverride
