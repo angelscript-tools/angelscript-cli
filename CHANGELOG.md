@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- JIT builds use angelscript-jit 0.3.3, which fixes ahead-of-time libraries crashing the engine at shutdown on 32-bit Windows.
+
 ## [1.6.1] - 2026-11-29
 
 ### Added
